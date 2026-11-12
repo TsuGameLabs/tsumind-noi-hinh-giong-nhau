@@ -4,6 +4,13 @@
 
 ## [Chưa phát hành]
 
+### Sửa
+- `<html data-theme="dark">`, `<body data-platform="web">`: token màu tsudev có giá trị (12/11/2026).
+- `app.js` tải `levels.json` / `assets/` theo vị trí module (`import.meta.url`), không theo URL trang (12/11/2026).
+
+### Gỡ
+- Trang ví dụ nhúng `web/sdk/` + `docs/SDK.md` (404 `levels.json`, `tileset.svg`; game độc lập, nơi khác tích hợp bằng liên kết) (12/11/2026).
+
 ### Bảo mật
 - CSP bỏ `'unsafe-inline'` (script-src + style-src) (12/11/2026): `style=""` (HTML + chuỗi `innerHTML` danh sách bản lưu) -> lớp CSS trong `web/game-sau.css`; `sdk/example.html` tách `example.js` / `example.css`.
 - `kiem-tra` (khung): chặn `'unsafe-inline'` trong `_headers`, `<script>` / `<style>` / `style=""` / `on*=""` nội tuyến

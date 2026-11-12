@@ -5,6 +5,9 @@ import { findAnyMatch } from './modules/solver.js'
 import SoundManager from './modules/soundManager.js'
 import ScoreManager from './modules/scoreManager.js'
 
+// Gốc tài nguyên = thư mục chứa app.js, không phụ thuộc URL của trang đang mở.
+const GOC = new URL('./', import.meta.url).href
+
 let levels = []
 let currentLevelIndex = 0
 let gridManager = null
@@ -111,7 +114,7 @@ function showNotification (msg, ms = 2000) {
 
 async function loadLevels () {
   try {
-    const r = await fetch('./levels.json')
+    const r = await fetch(GOC + 'levels.json')
     if (r.ok) levels = await r.json()
   } catch (e) { /* ignore */ }
   if (!levels || !levels.length) levels = [{ id: 'default', rows: 6, cols: 8, types: 12, gravity: 'down', timeLimit: 90, basePoints: 100 }]
@@ -165,11 +168,11 @@ function renderBoard (rows, cols) {
         if (theme === 'numbers') {
           // use image assets for numeric tiles (02.svg etc). pad to two digits
           const idx = String(val).padStart(2, '0')
-          el.innerHTML = `<img class="tile-number-img" src="./assets/numbers/${idx}.svg" alt="${val}" />`
+          el.innerHTML = `<img class="tile-number-img" src="${GOC}assets/numbers/${idx}.svg" alt="${val}" />`
         } else {
           // use 'animal' set for animals, 'abstract' for the abstract theme
           const idPrefix = (theme === 'animals') ? 'animal' : 'abstract'
-          el.innerHTML = `<svg class="icon" viewBox="0 0 64 64" preserveAspectRatio="xMidYMid meet"><use href="./assets/tileset.svg#${idPrefix}-${val}"></use></svg>`
+          el.innerHTML = `<svg class="icon" viewBox="0 0 64 64" preserveAspectRatio="xMidYMid meet"><use href="${GOC}assets/tileset.svg#${idPrefix}-${val}"></use></svg>`
         }
       }
       el.addEventListener('click', onTileClick)
