@@ -10,6 +10,7 @@
   trong HTML và chuỗi `style=""` trong mã nguồn JS.
 
 ### Thêm
+- Triển khai production https://noi-hinh-giong-nhau.tsudev.com (Cloudflare Pages `tsudev-noi-hinh-giong-nhau`) (12/11/2026).
 - Repo độc lập trong hệ sinh thái tsudev (12/11/2026): bộ quy ước tsudev v3.5.0, nhận diện tsudev (siêu dữ liệu,
   chân trang, token, bộ favicon / og-image / manifest), CSP, cổng kiểm `kiem-tra` + CI + hook gitleaks.
 
