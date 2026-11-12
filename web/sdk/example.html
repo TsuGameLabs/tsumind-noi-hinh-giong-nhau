@@ -5,21 +5,11 @@
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>NOI HINH SDK Example</title>
   <link rel="stylesheet" href="../shared/ui-system.css" />
+  <link rel="stylesheet" href="./example.css" />
   </head>
 <body>
   <h2>Embed Example</h2>
-  <div id="game-host" style="width:860px;height:600px;border:1px solid #ccc"></div>
-  <script type="module">
-    import { mount } from './mini-engine.js';
-    (async ()=>{
-      try{
-        const inst = await mount(document.getElementById('game-host'), { startLevelIndex: 0 });
-        window.noi_inst = inst; // expose for demo
-        console.log('Game mounted, api:', inst.api());
-      }catch(err){
-        console.warn('SDK example: mount failed (handled):', err && (err.message || err));
-      }
-    })();
-  </script>
+  <div id="game-host"></div>
+  <script type="module" src="./example.js"></script>
 </body>
 </html>

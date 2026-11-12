@@ -373,12 +373,12 @@ function renderSavedGamesList () {
   const slots = _getSavedGames()
   // update saved count display
   const countEl = document.getElementById('saved-count'); if (countEl) countEl.textContent = `Đã lưu ${slots.length}/5 bản ghi`
-  if (!slots || slots.length === 0) { wrap.innerHTML = '<div style="color:#666;padding:8px">Chưa có bản lưu nào</div>'; __selected_save_id = null; return }
+  if (!slots || slots.length === 0) { wrap.innerHTML = '<div class="saved-empty">Chưa có bản lưu nào</div>'; __selected_save_id = null; return }
   slots.forEach((s) => {
     const el = document.createElement('div'); el.className = 'saved-row'
     el.style.padding = '8px'; el.style.borderBottom = '1px solid #eee'; el.style.cursor = 'pointer'
     el.dataset.saveId = s.id
-    el.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><div><strong>${escapeHtml(s.name || 'Lưu')}</strong><div style="font-size:12px;color:#666">${new Date(s.ts || Date.now()).toLocaleString()}${s.remote ? ' • Đã sync' : ''}</div></div><div style="min-width:64px;text-align:right;font-size:12px;color:#333">Level ${((s.payload || {}).levelIndex || 0) + 1}</div></div>`
+    el.innerHTML = `<div class="saved-row-body"><div><strong>${escapeHtml(s.name || 'Lưu')}</strong><div class="saved-row-time">${new Date(s.ts || Date.now()).toLocaleString()}${s.remote ? ' • Đã sync' : ''}</div></div><div class="saved-row-level">Level ${((s.payload || {}).levelIndex || 0) + 1}</div></div>`
     el.addEventListener('click', () => {
       // highlight
       wrap.querySelectorAll('.saved-row').forEach(r => r.style.background = '')
