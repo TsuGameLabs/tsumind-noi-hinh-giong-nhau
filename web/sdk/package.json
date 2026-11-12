@@ -1,0 +1,7 @@
+{
+  "name": "noi-hinh-mini-engine",
+  "version": "0.1.0",
+  "description": "Mini SDK wrapper for 'Nối Hình Giống Nhau' game - modular embedder",
+  "main": "mini-engine.js",
+  "type": "module"
+}

@@ -1,0 +1,19 @@
+{
+  "name": "@tsudev/noi-hinh-giong-nhau",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Nối các cặp hình giống nhau bằng đường gấp khúc tối đa hai lần rẽ để xoá khỏi bảng; có điểm, combo và cấp độ tăng dần.",
+  "homepage": "https://tsudev.com",
+  "author": "tsudev",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "node tools/serve.mjs web 4100",
+    "kiem-tra": "node tools/kiem-tra.mjs --day-du",
+    "check-standards": "./scripts/check-standards.sh",
+    "prepare": "git config core.hooksPath .githooks"
+  }
+}

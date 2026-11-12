@@ -1,0 +1,10 @@
+[
+  { "id": "level-01", "name": "Làm quen", "rows": 4, "cols": 4, "types": 4, "gravity": "down", "timeLimit": 210, "basePoints": 40, "theme": "numbers" },
+  { "id": "level-02", "name": "Nhanh mắt", "rows": 4, "cols": 6, "types": 6, "gravity": "down", "timeLimit": 190, "basePoints": 55, "theme": "numbers" },
+  { "id": "level-03", "name": "Tập trung", "rows": 5, "cols": 6, "types": 8, "gravity": "down", "timeLimit": 170, "basePoints": 70, "theme": "animals" },
+  { "id": "level-04", "name": "Ghi nhớ", "rows": 5, "cols": 8, "types": 10, "gravity": "down", "timeLimit": 145, "basePoints": 90, "theme": "animals" },
+  { "id": "level-05", "name": "Tăng tốc", "rows": 6, "cols": 8, "types": 12, "gravity": "down", "timeLimit": 125, "basePoints": 115, "theme": "abstract" },
+  { "id": "level-06", "name": "Đường dài", "rows": 6, "cols": 10, "types": 14, "gravity": "down", "timeLimit": 110, "basePoints": 145, "theme": "abstract" },
+  { "id": "level-07", "name": "Siêu tốc", "rows": 7, "cols": 10, "types": 16, "gravity": "down", "timeLimit": 98, "basePoints": 175, "theme": "abstract" },
+  { "id": "level-08", "name": "Cao thủ", "rows": 8, "cols": 10, "types": 18, "gravity": "down", "timeLimit": 86, "basePoints": 220, "theme": "abstract" }
+]

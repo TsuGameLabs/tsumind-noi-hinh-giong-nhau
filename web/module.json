@@ -1,0 +1,10 @@
+{
+  "id": "noi-hinh-giong-nhau",
+  "name": "Nối Hình Giống Nhau",
+  "version": "1.0.0",
+  "description": "Match-pair puzzle game, modular and embeddable",
+  "entry": "index.html",
+  "main": "app.js",
+  "sdk": "sdk/mini-engine.js",
+  "assets": ["assets", "modules", "styles.css"]
+}

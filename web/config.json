@@ -1,0 +1,11 @@
+{
+  "id": "noi-hinh-giong-nhau",
+  "name": "Noi Hinh Giong Nhau",
+  "version": "0.1.0",
+  "entry": "main.js",
+  "assetsPath": "./assets",
+  "settings": {
+    "difficulty": "normal",
+    "backgroundColor": "#00aaff"
+  }
+}

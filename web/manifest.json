@@ -1,0 +1,8 @@
+{
+  "id": "noi-hinh-giong-nhau",
+  "title": "Nối Hình Giống Nhau",
+  "author": "auto-generated",
+  "version": "0.1.0",
+  "entry": "app.js",
+  "assetsPath": "./assets"
+}
