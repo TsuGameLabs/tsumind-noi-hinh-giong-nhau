@@ -1,10 +1,10 @@
-<img src="web/shared/logo-mark-128.webp" alt="tsudev" width="48" height="59" />
+<img src="web/shared/logo-mark-128.webp" alt="TsuDEV" width="48" height="59" />
 
 # Nối Hình Giống Nhau
 
 Nối các cặp hình giống nhau bằng đường gấp khúc tối đa hai lần rẽ để xoá khỏi bảng; có điểm, combo và cấp độ tăng dần.
 
-Một sản phẩm của [tsudev](https://tsudev.com).
+Một sản phẩm của [TsuDEV](https://tsudev.com).
 
 - **Hạng sản phẩm**: C - ngoại tuyến (`AUTH_AND_ACCOUNT.md` mục 1): mở ra là chơi, không tài khoản, không máy chủ.
 - **Thể loại**: Trò chơi trí tuệ

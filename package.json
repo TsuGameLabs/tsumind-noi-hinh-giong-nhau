@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Nối các cặp hình giống nhau bằng đường gấp khúc tối đa hai lần rẽ để xoá khỏi bảng; có điểm, combo và cấp độ tăng dần.",
   "homepage": "https://tsudev.com",
-  "author": "tsudev",
+  "author": "TsuDEV",
   "license": "UNLICENSED",
   "engines": {
     "node": ">=22"
