@@ -5,7 +5,7 @@
 
 ## Phase TM7b - Phần chờ của TM7 (làm ngay khi điều kiện đạt, không chờ phiếu mới)
 
-- [ ] **B9 bật tên miền mới** - mở khoá khi `curl -sI https://noi-hinh-giong-nhau.tsumind.com` trả `200` VÀ game-kit đã đặt
+- [x] **B9 bật tên miền mới** (01/12/2026, phiếu game-kit TM7H: canonical/og/og-image sang `tsumind.com`, đã deploy) - mở khoá khi `curl -sI https://noi-hinh-giong-nhau.tsumind.com` trả `200` VÀ game-kit đã đặt
       `danh-muc.json` `mien.hien_hanh = "tsumind.com"` (TM7b game-kit). Việc: chạy lại `chuan-hoa-tsumind.py noi-hinh-giong-nhau`
       (canonical / og:url / og:image), README mục Tên miền, gỡ các dòng `tsudev\.com` khỏi `allowlist-legacy.txt`,
       deploy Pages. Pages project `tsudev-noi-hinh-giong-nhau` giữ tên (hạ tầng, D-07); `noi-hinh-giong-nhau.tsudev.com` còn 301 tới TM11.
