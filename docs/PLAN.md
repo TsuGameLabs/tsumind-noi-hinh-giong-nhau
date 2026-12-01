@@ -1,0 +1,14 @@
+# PLAN.md - tsumind-noi-hinh-giong-nhau
+
+> Kế hoạch theo Phase (`.standards/docs/AGENT_PROTOCOL.md` mục 4.2). Phase TM7 (đổi tên TsuDEV → TsuMIND) đã xong ở
+> PR `chore(brand): đổi tên TsuDEV → TsuMIND (TM7)`; phần dưới là phần chờ, làm ngay khi điều kiện đạt.
+
+## Phase TM7b - Phần chờ của TM7 (làm ngay khi điều kiện đạt, không chờ phiếu mới)
+
+- [ ] **B9 bật tên miền mới** - mở khoá khi `curl -sI https://noi-hinh-giong-nhau.tsumind.com` trả `200` VÀ game-kit đã đặt
+      `danh-muc.json` `mien.hien_hanh = "tsumind.com"` (TM7b game-kit). Việc: chạy lại `chuan-hoa-tsumind.py noi-hinh-giong-nhau`
+      (canonical / og:url / og:image), README mục Tên miền, gỡ các dòng `tsudev\.com` khỏi `allowlist-legacy.txt`,
+      deploy Pages. Pages project `tsudev-noi-hinh-giong-nhau` giữ tên (hạ tầng, D-07); `noi-hinh-giong-nhau.tsudev.com` còn 301 tới TM11.
+- [ ] **B7 CI kiểm tên nghiêm** - bước `NAMING_LEGACY=full NAMING_STRICT=1 .standards/scripts/check-naming.sh` thêm ở
+      `khung/.github/workflows/standards.yml` của game-kit rồi đồng bộ về (không sửa tại đây). Repo này đã thoát 0 khi TM7 xong.
+- [ ] **Email `@tsumind.com`** - mở khoá khi TM10 báo xong; repo hiện không có địa chỉ email riêng.

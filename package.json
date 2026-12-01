@@ -1,11 +1,11 @@
 {
-  "name": "@tsudev/noi-hinh-giong-nhau",
+  "name": "@tsumind/noi-hinh-giong-nhau",
   "version": "0.1.0",
   "private": true,
   "type": "module",
   "description": "Nối các cặp hình giống nhau bằng đường gấp khúc tối đa hai lần rẽ để xoá khỏi bảng; có điểm, combo và cấp độ tăng dần.",
   "homepage": "https://tsudev.com",
-  "author": "TsuDEV",
+  "author": "TsuMIND",
   "license": "UNLICENSED",
   "engines": {
     "node": ">=22"
