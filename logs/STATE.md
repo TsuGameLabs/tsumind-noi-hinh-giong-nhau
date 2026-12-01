@@ -21,6 +21,7 @@
 
 ## Đã hoàn thành (mới nhất trên cùng)
 
+- 01/12/2026 - TM7 lên production: Pages `tsudev-noi-hinh-giong-nhau` deploy từ main (token `~/.config/tsumind/cloudflare.env`); `https://noi-hinh-giong-nhau.tsudev.com` tiêu đề `| TsuMIND`, chân trang TsuMIND, Chromium 0 CSP / 0 lỗi console. Ảnh: `docs/anh-chup/tm7-noi-hinh-giong-nhau.webp`.
 - 01/12/2026 - TM7 (phiếu 20261130-TM7 mục 9): đổi tên TsuDEV → TsuMIND, khung `tsumind-*`, kiểm tên nghiêm 0; phần chờ ở `docs/PLAN.md` Phase TM7b.
 - 12/11/2026 - Lên production https://noi-hinh-giong-nhau.tsudev.com (Cloudflare Pages `tsudev-noi-hinh-giong-nhau`, tài khoản tsudev, CNAME proxied); header CSP / HSTS / nosniff / X-Frame-Options đúng `_headers`, og-image / favicon / manifest 200, chơi thử Chromium không lỗi. Deploy lại: `README.md` của `tsudev-game-kit` mục "Triển khai".
 - 12/11/2026 - CSP bỏ `'unsafe-inline'` (script-src + style-src): `style=""` (HTML + chuỗi `innerHTML` danh sách bản lưu) -> lớp CSS trong `web/game-sau.css`; `sdk/example.html` tách `example.js` / `example.css`. Kiểm Chromium headless (CSP thật qua `tools/serve.mjs`) khi chơi: 0 vi phạm, 0 lỗi console; computed style khớp bản cũ.
