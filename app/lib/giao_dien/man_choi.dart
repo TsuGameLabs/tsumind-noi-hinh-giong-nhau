@@ -1,0 +1,528 @@
+import 'dart:async';
+import 'dart:math';
+
+import 'package:material_ui/material_ui.dart';
+import 'package:tsumind_game_kit/tsumind_game_kit.dart';
+
+import '../loi/ban_co.dart';
+import '../loi/cap_do.dart';
+import '../loi/van_choi.dart';
+import 'mat_o.dart';
+import 'tuy_chon.dart';
+
+const _tenDon = {
+  KieuDon.giuNguyen: 'Giữ nguyên',
+  KieuDon.xuong: 'Rơi xuống',
+  KieuDon.trai: 'Dồn trái',
+  KieuDon.phai: 'Dồn phải',
+};
+
+String tenKieuDon(KieuDon k) => _tenDon[k]!;
+
+class ManChoi extends StatefulWidget {
+  const ManChoi({super.key, required this.chiSoCap, this.hatGiong});
+  final int chiSoCap;
+
+  /// Cho test: cố định bàn.
+  final int? hatGiong;
+
+  @override
+  State<ManChoi> createState() => _ManChoiState();
+}
+
+class _ManChoiState extends State<ManChoi> {
+  static const _nhip = Duration(milliseconds: 100);
+
+  late int _cap = widget.chiSoCap;
+  late VanChoi _van;
+  late ChuDeO _chuDe;
+  Timer? _dongHo;
+  bool _tamDung = false;
+  bool _dangMoHop = false;
+  bool _daKhoiTao = false;
+
+  /// Danh tính ô (để ô trượt có hoạt ảnh khi dồn): vị trí -> id.
+  final Map<Diem, int> _id = {};
+  int _idKe = 0;
+  List<Diem>? _duong;
+  int _maDuong = 0;
+  (Diem, Diem)? _goiY;
+  Diem? _vuaSai;
+  ({int diem, int chuoi, int ma})? _noiNoi;
+
+  CapDo get _c => dsCapDo[_cap];
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_daKhoiTao) return;
+    _daKhoiTao = true;
+    _batDau();
+    if (!DichVuGame.cua(context).caiDat.daXemHuongDan) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) moHuongDan(context);
+      });
+    }
+  }
+
+  void _batDau() {
+    final tc = TuyChon.cua(DichVuGame.cua(context).noi);
+    tc.capCuoi = _cap;
+    _chuDe = chuDeTheoId(tc.chuDe == TuyChon.theoCap ? _c.chuDe : tc.chuDe);
+    _van = VanChoi(_c, hatGiong: widget.hatGiong);
+    _tamDung = false;
+    _duong = null;
+    _goiY = null;
+    _vuaSai = null;
+    _noiNoi = null;
+    _danhSoLai();
+    _dongHo?.cancel();
+    _dongHo = Timer.periodic(_nhip, (_) => _tic());
+  }
+
+  void _danhSoLai() {
+    _id
+      ..clear()
+      ..addEntries(_van.ban.cacOCoHinh.map((d) => MapEntry(d, _idKe++)));
+  }
+
+  void _tic() {
+    if (!mounted || _tamDung || _dangMoHop || !_van.daBatDau || _van.xong) return;
+    final giayTruoc = _van.giayConLai;
+    final sk = _van.troiThoiGian(_nhip.inMilliseconds);
+    if (sk.loai == LoaiSuKien.thua) {
+      DichVuGame.cua(context).phanHoi.sai();
+      setState(() {});
+      unawaited(_ketThuc());
+    } else if (_van.giayConLai != giayTruoc) {
+      setState(() {});
+    }
+  }
+
+  @override
+  void dispose() {
+    _dongHo?.cancel();
+    super.dispose();
+  }
+
+  Duration _tl(int ms) =>
+      DichVuGame.cua(context).caiDat.thoiLuong(Duration(milliseconds: ms), heThongGiam: MediaQuery.of(context).disableAnimations);
+
+  void _cham(Diem d) {
+    if (_tamDung || _dangMoHop) return;
+    final dv = DichVuGame.cua(context);
+    final sk = _van.cham(d);
+    switch (sk.loai) {
+      case LoaiSuKien.boQua:
+        return;
+      case LoaiSuKien.chon:
+      case LoaiSuKien.boChon:
+      case LoaiSuKien.doiChon:
+        dv.phanHoi.cham();
+        setState(() => _vuaSai = null);
+      case LoaiSuKien.khongNoiDuoc:
+        dv.phanHoi.sai();
+        setState(() => _vuaSai = d);
+      case LoaiSuKien.noi:
+      case LoaiSuKien.thang:
+        final a = sk.duong!.first, b = sk.duong!.last;
+        _id
+          ..remove(a)
+          ..remove(b);
+        if (sk.tuTron) {
+          _danhSoLai();
+        } else {
+          final moi = <Diem, int>{};
+          for (final MapEntry(key: cu, value: id) in _id.entries) {
+            moi[sk.don[cu] ?? cu] = id;
+          }
+          _id
+            ..clear()
+            ..addAll(moi);
+        }
+        final ma = ++_maDuong;
+        setState(() {
+          _duong = sk.duong;
+          _vuaSai = null;
+          if (_goiY != null && !_conGoiY) _goiY = null;
+          _noiNoi = (diem: sk.diemCong, chuoi: _van.chuoi, ma: ma);
+        });
+        Timer(_tl(380), () {
+          if (mounted && _maDuong == ma) setState(() => _duong = null);
+        });
+        if (sk.loai == LoaiSuKien.thang) {
+          dv.phanHoi.thang();
+          unawaited(_ketThuc());
+        } else {
+          dv.phanHoi.dung();
+          if (sk.tuTron) _bao('Hết nước đi - đã tự xáo lại bàn');
+        }
+      case LoaiSuKien.thua:
+        break;
+    }
+  }
+
+  bool get _conGoiY {
+    final g = _goiY;
+    return g != null && !_van.ban.trong(g.$1) && !_van.ban.trong(g.$2) && _van.ban.timDuong(g.$1, g.$2) != null;
+  }
+
+  void _bao(String s) => ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(s), duration: const Duration(seconds: 2)));
+
+  void _xinGoiY() {
+    final g = _van.goiY();
+    if (g == null) return;
+    DichVuGame.cua(context).phanHoi.cham();
+    setState(() => _goiY = g);
+  }
+
+  void _tron() {
+    if (!_van.tronLai()) return;
+    DichVuGame.cua(context).phanHoi.cham();
+    setState(() {
+      _goiY = null;
+      _vuaSai = null;
+      _danhSoLai();
+    });
+  }
+
+  Future<void> _ketThuc() async {
+    final dv = DichVuGame.cua(context);
+    _dangMoHop = true;
+    await Future<void>.delayed(_tl(500));
+    if (!mounted) return;
+    final thang = _van.thang;
+    final kq = KetQuaLuot(
+      diem: _van.diem,
+      sao: _van.sao,
+      giay: (_van.msDaChoi / 1000).round(),
+      luot: _van.chuoiDaiNhat,
+      ngay: DateTime.now(),
+    );
+    final moi = thang && await dv.kyLuc.ghi(_cap, kq);
+    if (!mounted) return;
+    final chon = await moKetQua(
+      context,
+      tieuDe: thang ? 'Hoàn thành cấp ${_cap + 1}' : 'Hết giờ!',
+      sao: kq.sao,
+      kyLucMoi: moi,
+      coCapTiep: thang && _cap + 1 < dsCapDo.length,
+      soLieu: [
+        ('Điểm', '${kq.diem}'),
+        ('Cặp đã nối', '${_van.soCapDaNoi}/${_c.soCap}'),
+        if (thang) ('Thời gian còn', '${dinhDangGiay(_van.giayConLai)}  (3 sao: ≥ ${dinhDangGiay((_c.giay / 2).ceil())})'),
+        ('Chuỗi dài nhất', '${_van.chuoiDaiNhat}'),
+      ],
+    );
+    _dangMoHop = false;
+    if (!mounted) return;
+    switch (chon) {
+      case LuaChonKetQua.capTiep:
+        setState(() {
+          _cap++;
+          _batDau();
+        });
+      case LuaChonKetQua.choiLai:
+        setState(_batDau);
+      case LuaChonKetQua.veManChinh:
+        Navigator.of(context).pop();
+    }
+  }
+
+  Future<void> _moTamDung() async {
+    if (_dangMoHop || _van.xong) return;
+    setState(() => _tamDung = true);
+    _dangMoHop = true;
+    final chon = await moTamDung(context);
+    _dangMoHop = false;
+    if (!mounted) return;
+    switch (chon) {
+      case LuaChonTamDung.tiepTuc:
+        setState(() => _tamDung = false);
+      case LuaChonTamDung.choiLai:
+        setState(_batDau);
+      case LuaChonTamDung.veManChinh:
+        Navigator.of(context).pop();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tt = Theme.of(context).textTheme;
+    final mau = Theme.of(context).colorScheme;
+    final sapHet = _van.daBatDau && _van.giayConLai <= 20 && !_van.xong;
+    final dangChoi = _van.daBatDau && !_van.xong;
+    return TuTamDung(
+      khiAn: () {
+        if (dangChoi && !_tamDung && !_dangMoHop) unawaited(_moTamDung());
+      },
+      child: PopScope(
+        canPop: !dangChoi,
+        onPopInvokedWithResult: (daPop, _) {
+          if (!daPop) unawaited(_moTamDung());
+        },
+        child: Scaffold(
+          appBar: AppBar(
+            title: Column(
+              children: [
+                Text('Cấp ${_cap + 1} · ${_c.ten}'),
+                Text('${_c.hang} x ${_c.cot} · ${tenKieuDon(_c.don)} · ${_chuDe.ten}', style: tt.bodySmall),
+              ],
+            ),
+            actions: [
+              IconButton(tooltip: 'Tạm dừng', onPressed: dangChoi ? _moTamDung : null, icon: const Icon(Icons.pause_rounded)),
+            ],
+          ),
+          body: SafeArea(
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 4, 12, 6),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      OSoLieu(nhan: 'Điểm', giaTri: '${_van.diem}', bieuTuong: Icons.emoji_events_outlined),
+                      OSoLieu(nhan: 'Chuỗi', giaTri: _van.chuoi > 1 ? 'x${_van.chuoi}' : '-', bieuTuong: Icons.bolt_rounded),
+                      OSoLieu(nhan: 'Cặp', giaTri: '${_van.soCapDaNoi}/${_c.soCap}', bieuTuong: Icons.link_rounded),
+                      OSoLieu(nhan: 'Còn', giaTri: dinhDangGiay(_van.giayConLai), bieuTuong: Icons.timer_outlined),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(4),
+                    child: LinearProgressIndicator(
+                      value: _van.msConLai / (_c.giay * 1000),
+                      minHeight: 6,
+                      color: sapHet ? mau.error : mau.primary,
+                      backgroundColor: mau.surfaceContainerHighest,
+                      semanticsLabel: 'Thời gian còn lại ${_van.giayConLai} giây',
+                      semanticsValue: '${(_van.msConLai * 100 / (_c.giay * 1000)).round()}',
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
+                    child: LayoutBuilder(builder: (context, k) => _veBan(k.biggest)),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: FilledButton.tonalIcon(
+                          onPressed: dangChoi && _van.goiYCon > 0 ? _xinGoiY : null,
+                          icon: const Icon(Icons.lightbulb_outline_rounded),
+                          label: Text('Gợi ý (${_van.goiYCon})'),
+                          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: FilledButton.tonalIcon(
+                          onPressed: dangChoi && _van.tronCon > 0 ? _tron : null,
+                          icon: const Icon(Icons.shuffle_rounded),
+                          label: Text('Trộn (${_van.tronCon})'),
+                          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Bàn: ô kích thước `s`, tâm ô (h, c) của lưới có viền nằm ở (c*s, h*s) - nửa ô quanh mép để vẽ đường đi vòng ngoài.
+  Widget _veBan(Size vung) {
+    final hang = _c.hang, cot = _c.cot;
+    final s = max(0.0, min(vung.width / (cot + 1), vung.height / (hang + 1)));
+    final mau = Theme.of(context).colorScheme;
+    final truot = _tl(220);
+    final g = _conGoiY ? _goiY : null;
+    return Center(
+      child: SizedBox(
+        width: s * (cot + 1),
+        height: s * (hang + 1),
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            for (final MapEntry(key: d, value: id) in _id.entries)
+              AnimatedPositioned(
+                key: ValueKey('o-$id'),
+                duration: truot,
+                curve: Curves.easeOutCubic,
+                left: d.c * s - s / 2,
+                top: d.h * s - s / 2,
+                width: s,
+                height: s,
+                child: _O(
+                  key: ValueKey('o-${d.h}-${d.c}'),
+                  chuDe: _chuDe,
+                  loai: _van.ban.loai(d) - 1,
+                  dangChon: _van.dangChon == d,
+                  goiY: g != null && (g.$1 == d || g.$2 == d),
+                  sai: _vuaSai == d,
+                  khiCham: () => _cham(d),
+                  thoiLuong: _tl(160),
+                ),
+              ),
+            if (_duong != null)
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: TweenAnimationBuilder<double>(
+                    key: ValueKey(_maDuong),
+                    tween: Tween(begin: 0, end: 1),
+                    duration: _tl(380),
+                    builder: (context, t, _) => CustomPaint(painter: _VeDuong(_duong!, s, mau.primary, mau.tertiary, t)),
+                  ),
+                ),
+              ),
+            if (_noiNoi case final n?)
+              Positioned(
+                left: 0,
+                right: 0,
+                top: -4,
+                child: IgnorePointer(
+                  child: TweenAnimationBuilder<double>(
+                    key: ValueKey('noi-${n.ma}'),
+                    tween: Tween(begin: 0, end: 1),
+                    duration: _tl(900),
+                    builder: (context, t, _) => Opacity(
+                      opacity: (1 - t).clamp(0, 1),
+                      child: Transform.translate(
+                        offset: Offset(0, -18 * t),
+                        child: Center(
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(color: mau.primary, borderRadius: BorderRadius.circular(20)),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                              child: Text(
+                                n.chuoi > 1 ? '+${n.diem}  ·  chuỗi x${n.chuoi}' : '+${n.diem}',
+                                style: TextStyle(color: mau.onPrimary, fontWeight: FontWeight.w800),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _O extends StatelessWidget {
+  const _O({
+    super.key,
+    required this.chuDe,
+    required this.loai,
+    required this.dangChon,
+    required this.goiY,
+    required this.sai,
+    required this.khiCham,
+    required this.thoiLuong,
+  });
+
+  final ChuDeO chuDe;
+  final int loai;
+  final bool dangChon;
+  final bool goiY;
+  final bool sai;
+  final VoidCallback khiCham;
+  final Duration thoiLuong;
+
+  @override
+  Widget build(BuildContext context) {
+    final mau = Theme.of(context).colorScheme;
+    final vien = sai ? mau.error : (dangChon ? mau.primary : (goiY ? const Color(0xFFFFB300) : mau.outlineVariant));
+    final ten = chuDe.mat[loai % chuDe.mat.length].$1;
+    return Semantics(
+      button: true,
+      selected: dangChon,
+      label: '$ten${goiY ? ', gợi ý' : ''}',
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapDown: (_) => khiCham(),
+        child: Padding(
+          padding: const EdgeInsets.all(1.5),
+          child: AnimatedScale(
+            scale: dangChon ? 1.08 : 1,
+            duration: thoiLuong,
+            child: AnimatedContainer(
+              duration: thoiLuong,
+              decoration: BoxDecoration(
+                color: mau.surface,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: vien, width: dangChon || goiY || sai ? 2.5 : 1),
+                boxShadow: [
+                  BoxShadow(color: Colors.black.withValues(alpha: dangChon ? 0.22 : 0.10), blurRadius: dangChon ? 6 : 2, offset: const Offset(0, 1.5)),
+                ],
+              ),
+              padding: const EdgeInsets.all(2),
+              child: ExcludeSemantics(child: VeMatO(chuDe: chuDe, chiSo: loai)),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _VeDuong extends CustomPainter {
+  _VeDuong(this.duong, this.s, this.mau, this.mauSang, this.t);
+  final List<Diem> duong;
+  final double s;
+  final Color mau;
+  final Color mauSang;
+
+  /// 0 -> 1: nửa đầu vẽ dần đường, nửa sau mờ đi.
+  final double t;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Path()..moveTo(duong.first.c * s, duong.first.h * s);
+    for (final d in duong.skip(1)) {
+      p.lineTo(d.c * s, d.h * s);
+    }
+    final ve = (t / 0.45).clamp(0.0, 1.0);
+    final mo = t < 0.6 ? 1.0 : (1 - (t - 0.6) / 0.4).clamp(0.0, 1.0);
+    final m = p.computeMetrics().first;
+    final doan = m.extractPath(0, m.length * ve);
+    canvas
+      ..drawPath(
+        doan,
+        Paint()
+          ..color = mauSang.withValues(alpha: 0.35 * mo)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = s * 0.28
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round,
+      )
+      ..drawPath(
+        doan,
+        Paint()
+          ..color = mau.withValues(alpha: mo)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = max(3, s * 0.1)
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round,
+      );
+  }
+
+  @override
+  bool shouldRepaint(_VeDuong old) => old.t != t || old.duong != duong;
+}

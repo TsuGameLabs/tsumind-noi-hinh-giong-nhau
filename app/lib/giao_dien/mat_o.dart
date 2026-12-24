@@ -1,0 +1,183 @@
+import 'dart:math';
+
+import 'package:material_ui/material_ui.dart';
+
+/// Chủ đề mặt ô, mỗi chủ đề đủ 18 mặt khác nhau (cấp lớn nhất có 18 loại). Vẽ bằng Flutter, không tệp ảnh - APK nhỏ, nét ở mọi
+/// mật độ điểm ảnh. Biểu tượng cảm xúc chỉ dùng loại có từ Unicode 9 trở về trước (Android 7.0 hiển thị được).
+class ChuDeO {
+  const ChuDeO({required this.id, required this.ten, required this.mat, required this.mauNen});
+
+  final String id;
+  final String ten;
+
+  /// (nhãn đọc màn hình, cách vẽ).
+  final List<(String, MatO)> mat;
+  final List<Color> mauNen;
+}
+
+sealed class MatO {
+  const MatO();
+}
+
+class MatChu extends MatO {
+  const MatChu(this.chu, {this.laSo = false});
+  final String chu;
+  final bool laSo;
+}
+
+class MatHinh extends MatO {
+  const MatHinh(this.hinh, this.mau);
+  final HinhKhoi hinh;
+  final Color mau;
+}
+
+enum HinhKhoi { tron, vuong, tamGiac, ngoiSao, thoi, lucGiac, tim, chuThap }
+
+const _mauSac = [
+  Color(0xFFE53935), Color(0xFF1E88E5), Color(0xFF43A047), Color(0xFFFB8C00), Color(0xFF8E24AA), Color(0xFF00ACC1), //
+  Color(0xFFD81B60), Color(0xFF6D4C41), Color(0xFF3949AB), Color(0xFF7CB342), Color(0xFFF4511E), Color(0xFF00897B),
+  Color(0xFF5E35B1), Color(0xFFC0CA33), Color(0xFF039BE5), Color(0xFF546E7A), Color(0xFFFFB300), Color(0xFF26A69A),
+];
+
+const _dongVat = [
+  ('Chó', '🐶'), ('Mèo', '🐱'), ('Chuột', '🐭'), ('Chuột hamster', '🐹'), ('Thỏ', '🐰'), ('Cáo', '🦊'), //
+  ('Gấu', '🐻'), ('Gấu trúc', '🐼'), ('Gấu túi', '🐨'), ('Hổ', '🐯'), ('Sư tử', '🦁'), ('Bò', '🐮'),
+  ('Heo', '🐷'), ('Ếch', '🐸'), ('Khỉ', '🐵'), ('Gà', '🐔'), ('Chim cánh cụt', '🐧'), ('Rùa', '🐢'),
+];
+
+const _traiCay = [
+  ('Táo', '🍎'), ('Lê', '🍐'), ('Cam', '🍊'), ('Chanh', '🍋'), ('Chuối', '🍌'), ('Dưa hấu', '🍉'), //
+  ('Nho', '🍇'), ('Dâu', '🍓'), ('Dưa lưới', '🍈'), ('Anh đào', '🍒'), ('Đào', '🍑'), ('Thơm', '🍍'),
+  ('Kiwi', '🥝'), ('Cà chua', '🍅'), ('Cà tím', '🍆'), ('Bắp', '🌽'), ('Cà rốt', '🥕'), ('Nấm', '🍄'),
+];
+
+const _tenMau = [
+  'đỏ', 'xanh dương', 'xanh lá', 'cam', 'tím', 'xanh ngọc', 'hồng', 'nâu', 'chàm', //
+  'xanh nõn chuối', 'đỏ cam', 'xanh rêu', 'tím đậm', 'vàng chanh', 'xanh trời', 'xám xanh', 'vàng', 'lục lam',
+];
+
+const _tenHinh = {
+  HinhKhoi.tron: 'Hình tròn', HinhKhoi.vuong: 'Hình vuông', HinhKhoi.tamGiac: 'Tam giác', HinhKhoi.ngoiSao: 'Ngôi sao', //
+  HinhKhoi.thoi: 'Hình thoi', HinhKhoi.lucGiac: 'Lục giác', HinhKhoi.tim: 'Trái tim', HinhKhoi.chuThap: 'Chữ thập',
+};
+
+final dsChuDe = <ChuDeO>[
+  ChuDeO(
+    id: 'dong-vat',
+    ten: 'Động vật',
+    mat: [for (final (ten, e) in _dongVat) (ten, MatChu(e))],
+    mauNen: const [Color(0xFFFFF3E0), Color(0xFFE8F5E9), Color(0xFFE3F2FD), Color(0xFFFCE4EC)],
+  ),
+  ChuDeO(
+    id: 'trai-cay',
+    ten: 'Trái cây',
+    mat: [for (final (ten, e) in _traiCay) (ten, MatChu(e))],
+    mauNen: const [Color(0xFFFFFDE7), Color(0xFFF1F8E9), Color(0xFFFFEBEE), Color(0xFFF3E5F5)],
+  ),
+  ChuDeO(
+    id: 'con-so',
+    ten: 'Con số',
+    mat: [for (var i = 1; i <= 18; i++) ('Số $i', MatChu('$i', laSo: true))],
+    mauNen: _mauSac,
+  ),
+  ChuDeO(
+    id: 'hinh-khoi',
+    ten: 'Hình khối',
+    mat: [
+      // 8 hình x màu, chọn 18 tổ hợp dễ phân biệt (không lặp màu trong cùng hình).
+      for (var i = 0; i < 18; i++)
+        ('${_tenHinh[HinhKhoi.values[i % 8]]} ${_tenMau[(i * 5) % 18]}', MatHinh(HinhKhoi.values[i % 8], _mauSac[(i * 5) % 18])),
+    ],
+    mauNen: const [Color(0xFFF8FAFC)],
+  ),
+];
+
+ChuDeO chuDeTheoId(String id) => dsChuDe.firstWhere((c) => c.id == id, orElse: () => dsChuDe.first);
+
+/// Vẽ mặt ô hình.
+class VeMatO extends StatelessWidget {
+  const VeMatO({super.key, required this.chuDe, required this.chiSo});
+  final ChuDeO chuDe;
+  final int chiSo;
+
+  @override
+  Widget build(BuildContext context) {
+    final (_, mat) = chuDe.mat[chiSo % chuDe.mat.length];
+    final nen = chuDe.mauNen[chiSo % chuDe.mauNen.length];
+    return LayoutBuilder(builder: (context, c) {
+      final co = min(c.maxWidth, c.maxHeight);
+      return DecoratedBox(
+        decoration: BoxDecoration(color: nen, borderRadius: BorderRadius.circular(co * 0.14)),
+        child: Center(
+          child: switch (mat) {
+            MatChu(:final chu, :final laSo) => Text(
+                chu,
+                textScaler: TextScaler.noScaling,
+                style: TextStyle(
+                  fontSize: co * (laSo ? 0.46 : 0.56),
+                  height: 1,
+                  fontWeight: FontWeight.w800,
+                  color: laSo ? Colors.white : null,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            MatHinh(:final hinh, :final mau) =>
+              CustomPaint(size: Size.square(co * 0.62), painter: _VeHinh(hinh, mau)),
+          },
+        ),
+      );
+    });
+  }
+}
+
+class _VeHinh extends CustomPainter {
+  _VeHinh(this.hinh, this.mau);
+  final HinhKhoi hinh;
+  final Color mau;
+
+  @override
+  void paint(Canvas canvas, Size s) {
+    final p = Paint()..color = mau..isAntiAlias = true;
+    final w = s.width, h = s.height, c = Offset(w / 2, h / 2), r = w / 2;
+    Path da(int n, double r0, {double xoay = -pi / 2, double? rTrong}) {
+      final path = Path();
+      final k = rTrong == null ? n : n * 2;
+      for (var i = 0; i < k; i++) {
+        final rr = rTrong == null ? r0 : (i.isEven ? r0 : rTrong);
+        final g = xoay + i * 2 * pi / k;
+        final o = c + Offset(cos(g) * rr, sin(g) * rr);
+        i == 0 ? path.moveTo(o.dx, o.dy) : path.lineTo(o.dx, o.dy);
+      }
+      return path..close();
+    }
+
+    switch (hinh) {
+      case HinhKhoi.tron:
+        canvas.drawCircle(c, r, p);
+      case HinhKhoi.vuong:
+        canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromCircle(center: c, radius: r * 0.88), Radius.circular(r * 0.18)), p);
+      case HinhKhoi.tamGiac:
+        canvas.drawPath(da(3, r, xoay: -pi / 2)..shift(Offset(0, r * 0.12)), p);
+      case HinhKhoi.ngoiSao:
+        canvas.drawPath(da(5, r, rTrong: r * 0.45), p);
+      case HinhKhoi.thoi:
+        canvas.drawPath(da(4, r), p);
+      case HinhKhoi.lucGiac:
+        canvas.drawPath(da(6, r, xoay: 0), p);
+      case HinhKhoi.tim:
+        final path = Path()
+          ..moveTo(w / 2, h * 0.92)
+          ..cubicTo(-w * 0.15, h * 0.45, w * 0.2, -h * 0.1, w / 2, h * 0.25)
+          ..cubicTo(w * 0.8, -h * 0.1, w * 1.15, h * 0.45, w / 2, h * 0.92)
+          ..close();
+        canvas.drawPath(path, p);
+      case HinhKhoi.chuThap:
+        final t = w * 0.32;
+        canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: c, width: w, height: t), Radius.circular(t * 0.25)), p);
+        canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: c, width: t, height: h), Radius.circular(t * 0.25)), p);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_VeHinh old) => old.hinh != hinh || old.mau != mau;
+}
