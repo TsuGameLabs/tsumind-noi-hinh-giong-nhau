@@ -24,6 +24,9 @@
 
 ## Đã hoàn thành (mới nhất trên cùng)
 
+- 26/12/2026 - Gỡ `web/` (ADR-0003 game-kit mục 4.4, sửa 26/12/2026: chưa có người chơi thật nên không chờ APK đầu tiên). Tên miền
+  `noi-hinh-giong-nhau.tsumind.com` / `.tsudev.com` 301 về `https://game.tsumind.com/noi-hinh-giong-nhau/` (kiểm `curl`). Còn: chủ dự án ký + đăng APK 1.0.0.
+
 - 01/12/2026 - TM7b B9 (phiếu game-kit 20261201-TM7H): tên miền chính `https://noi-hinh-giong-nhau.tsumind.com` (canonical / og / og-image), khung đồng bộ game-kit 217011c, deploy Pages `tsudev-noi-hinh-giong-nhau`; `noi-hinh-giong-nhau.tsudev.com` giữ song song tới TM11.
 - 01/12/2026 - TM7 lên production: Pages `tsudev-noi-hinh-giong-nhau` deploy từ main (token `~/.config/tsumind/cloudflare.env`); `https://noi-hinh-giong-nhau.tsudev.com` tiêu đề `| TsuMIND`, chân trang TsuMIND, Chromium 0 CSP / 0 lỗi console. Ảnh: `docs/anh-chup/tm7-noi-hinh-giong-nhau.webp`.
 - 01/12/2026 - TM7 (phiếu 20261130-TM7 mục 9): đổi tên TsuDEV → TsuMIND, khung `tsumind-*`, kiểm tên nghiêm 0; phần chờ ở `docs/PLAN.md` Phase TM7b.
