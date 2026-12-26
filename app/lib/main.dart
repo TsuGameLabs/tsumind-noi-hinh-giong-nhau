@@ -10,7 +10,7 @@ const thongTinGame = ThongTinGame(
   phienBan: '1.0.0',
   logo: 'assets/logo.png',
   mauNhan: Color(0xFF064A81),
-  trangWeb: 'noi-hinh-giong-nhau.tsumind.com',
+  trangWeb: 'game.tsumind.com/noi-hinh-giong-nhau/',
   cachChoi: [
     ('Chọn hai hình giống nhau', 'Chạm một hình rồi chạm hình giống nó. Nếu nối được bằng đường gấp khúc tối đa hai lần rẽ đi qua ô trống, cặp hình biến mất.', Icons.touch_app_rounded),
     ('Đường đi vòng mép', 'Đường nối được đi vòng ra ngoài mép bàn. Từ cấp 3 các hình còn lại sẽ rơi xuống hoặc dồn sang một bên sau mỗi lần nối.', Icons.turn_right_rounded),

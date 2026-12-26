@@ -10,7 +10,7 @@ Một sản phẩm của [TsuMIND](https://tsudev.com) (thương hiệu trò ch�
 - **Thể loại**: Trò chơi trí tuệ
 - **Trang giới thiệu**: https://game.tsumind.com/noi-hinh-giong-nhau/ (dựng từ `TsuGameLabs/tsumind-game-kit`, ADR-0003). Tên miền cũ
   `noi-hinh-giong-nhau.tsumind.com` / `noi-hinh-giong-nhau.tsudev.com` chuyển hướng 301 về đó (26/12/2026). <!-- TMNC-EXCEPTION: tên miền cũ đang chuyển hướng (D-07) -->
-- **Tải app**: sắp ra mắt - APK ký sẽ ở repo công khai `TsuGameLabs/tsumind-noi-hinh-giong-nhau-releases` (kèm `SHA256SUMS.txt`)
+- **Tải app**: https://github.com/TsuGameLabs/tsumind-noi-hinh-giong-nhau-releases/releases/latest (APK ký, kèm `SHA256SUMS.txt`)
 - **Repo**: `TsuGameLabs/tsumind-noi-hinh-giong-nhau` (private) - danh mục chung ở `TsuGameLabs/tsumind-game-kit`.
 
 ## App Android (ADR-0002 game-kit: app cài đặt, Android trước)
@@ -58,7 +58,8 @@ tools/, .githooks/   công cụ + hook (đồng bộ từ tsumind-game-kit)
 ## Phát hành
 
 CI (`.github/workflows/android.yml`) dựng APK tách ABI trên mỗi lượt `main`; chủ dự án ký ngoại tuyến và đăng lên
-`TsuGameLabs/tsumind-noi-hinh-giong-nhau-releases` bằng `tools/ky-phat-hanh-apk.sh` của game-kit (`docs/PHAT_HANH.md` ở đó).
+`TsuGameLabs/tsumind-noi-hinh-giong-nhau-releases` bằng `tools/ky-phat-hanh-apk.sh` của game-kit (`docs/PHAT_HANH.md` ở đó). Dấu vân tay
+chứng chỉ ký (SHA-256): `07:62:5C:00:4F:1A:09:7D:44:FA:E2:BA:36:1A:95:C0:75:70:FC:A4:3B:85:76:40:D4:78:B0:6B:3F:CF:2F:45`.
 Phiên bản và CHANGELOG theo `.standards/docs/VERSIONING.md`.
 
 Bảo mật: `SECURITY.md`. Ghi công: `NOTICE.md`. Giấy phép: `LICENSE`.
