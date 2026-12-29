@@ -17,6 +17,7 @@ Future<void> napPhong() async {
   }
 
   await nap('Roboto', ['Roboto-Regular.ttf', 'Roboto-Medium.ttf', 'Roboto-Bold.ttf', 'Roboto-Black.ttf']);
+  await nap('NotoColorEmoji', ['/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf']);
   await nap('MaterialIcons', ['MaterialIcons-Regular.otf']);
 }
 

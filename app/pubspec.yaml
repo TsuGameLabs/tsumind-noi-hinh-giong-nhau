@@ -3,7 +3,7 @@ description: "Nối Hình - nối cặp hình giống nhau bằng đường tố
 publish_to: 'none'
 
 # versionName+versionCode. Tăng versionCode mỗi bản phát hành Android.
-version: 1.0.0+1
+version: 1.1.0+2
 
 environment:
   sdk: ^3.14.3
