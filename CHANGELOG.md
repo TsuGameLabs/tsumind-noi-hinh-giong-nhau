@@ -4,6 +4,19 @@
 
 ## [Chưa phát hành]
 
+## [1.1.0] - chờ ký và đăng
+
+### Đổi
+- Giao diện riêng (phiếu game-kit BG-0043): bản đồ tàu điện. Mỗi lần nối là một tuyến màu chạy từ ga này tới ga kia rồi hai ô tan đi; màn chính tự vẽ năm tuyến mẫu; chọn cấp là lộ trình tám ga.
+- Ô hình lớn hơn, lấp chỗ trống trên màn. Thanh giờ có hai ga ghi mốc 3 sao và 2 sao.
+- Chủ đề Hình khối có thêm kiểu rỗng và có chấm để phân biệt không cần nhìn màu.
+
+### Sửa
+- Chế độ Tối: chữ và nút màu nhấn đạt tương phản 4,5:1. Cỡ chữ hệ thống 2,0 không còn tràn. Biểu tượng thanh trạng thái đọc được.
+
+### Giới hạn đã biết
+- Cấp 7 và 8 (7 và 8 cột): trên điện thoại hẹp, ô rộng khoảng 43 đến 47 dp, dưới mức 48 dp, vì bề ngang màn không đủ.
+
 ### Thêm
 - App Android `app/` (Flutter 3.50.3, `com.tsumind.noihinhgiongnhau`, ADR-0002 game-kit Phase G3): 8 cấp giữ từ bản web (tên, số
   loại, điểm gốc), lưới xoay đứng cho điện thoại, luật nối tối đa hai lần rẽ đi vòng mép (BFS 0-1 ưu tiên ít lần rẽ), kiểu dồn ô

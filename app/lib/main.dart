@@ -7,7 +7,7 @@ const thongTinGame = ThongTinGame(
   id: 'noi-hinh-giong-nhau',
   ten: 'Nối Hình',
   moTa: 'Nối hai hình giống nhau bằng đường gấp khúc tối đa hai lần rẽ trước khi hết giờ - 8 cấp, 4 chủ đề, chuỗi nối liên tiếp nhân điểm.',
-  phienBan: '1.0.0',
+  phienBan: '1.1.0',
   logo: 'assets/logo.png',
   mauNhan: Color(0xFF064A81),
   trangWeb: 'game.tsumind.com/noi-hinh-giong-nhau/',
