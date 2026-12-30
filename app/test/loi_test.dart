@@ -184,6 +184,22 @@ void main() {
       expect(v.cham(c.$2).loai, LoaiSuKien.boQua);
     });
 
+    test('thư giãn: không bao giờ hết giờ, thắng được một sao', () {
+      final v = VanChoi(dsCapDo[0], hatGiong: 3, thuGian: true);
+      v.cham(v.ban.cacOCoHinh.first);
+      v.troiThoiGian(dsCapDo[0].giay * 5000);
+      expect(v.thua, isFalse);
+      expect(v.msDaChoi, dsCapDo[0].giay * 5000);
+      v.cham(v.dangChon!);
+      while (!v.xong) {
+        final (a, b) = v.ban.timCapBatKy()!;
+        v
+          ..cham(a)
+          ..cham(b);
+      }
+      expect(v.sao, 1);
+    });
+
     test('đồng hồ chỉ chạy sau lần chạm đầu', () {
       final v = VanChoi(dsCapDo[0], hatGiong: 1);
       v.troiThoiGian(5000);

@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:noi_hinh_giong_nhau/giao_dien/man_choi.dart';
 import 'package:noi_hinh_giong_nhau/giao_dien/man_phu.dart';
+import 'package:noi_hinh_giong_nhau/giao_dien/tuy_chon.dart';
 import 'package:noi_hinh_giong_nhau/loi/cap_do.dart';
 import 'package:noi_hinh_giong_nhau/loi/van_choi.dart';
 import 'package:noi_hinh_giong_nhau/main.dart';
@@ -70,7 +71,7 @@ void main() {
   });
 
   // Ảnh rà soát (không đưa lên trang): Tối, cỡ chữ lớn, màn nhỏ, máy tính bảng ngang.
-  Future<void> raSoat(WidgetTester t, String ten, Widget man, {bool toi = false, Size co = const Size(1080, 2340), double dpr = 2.625, double chu = 1}) async {
+  Future<void> raSoat(WidgetTester t, String ten, Widget man, {bool toi = false, Size co = const Size(1080, 2340), double dpr = 2.625, double chu = 1, bool thuGian = false}) async {
     t.view.physicalSize = co;
     t.view.devicePixelRatio = dpr;
     t.view.padding = FakeViewPadding(top: 24 * dpr, bottom: 24 * dpr);
@@ -79,6 +80,7 @@ void main() {
     addTearDown(t.platformDispatcher.clearAllTestValues);
     final n = noi();
     CaiDat(n, thongTinGame.id).cheDoSang = toi ? CheDoSang.toi : CheDoSang.sang;
+    TuyChon.cua(n).thuGian = thuGian;
     for (var i = 0; i < 3; i++) {
       await SoKyLuc(n, thongTinGame.id).ghi(i, KetQuaLuot(diem: 320 - i * 40, sao: 3 - i, giay: 65, luot: 9, ngay: DateTime(2026, 12, 27)));
     }
@@ -98,6 +100,7 @@ void main() {
   testWidgets('rs cap-toi-13', (t) => raSoat(t, 'cap-toi-13', const ManChonCap(), toi: true, chu: 1.3));
   testWidgets('rs chu-de', (t) => raSoat(t, 'chu-de', const ManChuDe()));
   testWidgets('rs ky-luc', (t) => raSoat(t, 'ky-luc', const ManKyLuc()));
+  testWidgets('rs thu-gian', (t) => raSoat(t, 'thu-gian', const ManChoi(chiSoCap: 2, hatGiong: 4), thuGian: true));
 }
 
 /// Chụp có bóng đổ thật (flutter test mặc định vẽ bóng thành khối đen).

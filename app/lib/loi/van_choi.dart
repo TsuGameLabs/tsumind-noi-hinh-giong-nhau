@@ -24,13 +24,17 @@ class SuKien {
 }
 
 class VanChoi {
-  VanChoi(this.capDo, {int? hatGiong})
+  VanChoi(this.capDo, {int? hatGiong, this.thuGian = false})
       : _ngauNhien = Random(hatGiong),
         msConLai = capDo.giay * 1000 {
     ban = BanCo.taoMoi(hang: capDo.hang, cot: capDo.cot, soLoai: capDo.soLoai, ngauNhien: _ngauNhien);
   }
 
   final CapDo capDo;
+
+  /// Thư giãn: không giới hạn thời gian, dọn sạch bàn được một sao (đủ để mở cấp kế tiếp).
+  final bool thuGian;
+  int _msThuGian = 0;
   final Random _ngauNhien;
   late final BanCo ban;
 
@@ -48,13 +52,17 @@ class VanChoi {
   bool get xong => thang || thua;
   bool get thang => ban.daSach;
   bool get thua => msConLai <= 0 && !ban.daSach;
-  int get msDaChoi => capDo.giay * 1000 - msConLai;
+  int get msDaChoi => thuGian ? _msThuGian : capDo.giay * 1000 - msConLai;
   int get giayConLai => (msConLai / 1000).ceil();
-  int get sao => thang ? capDo.saoTheoGiayCon(giayConLai) : 0;
+  int get sao => !thang ? 0 : (thuGian ? 1 : capDo.saoTheoGiayCon(giayConLai));
 
   /// Trừ thời gian. Trả về sự kiện thua nếu vừa hết giờ.
   SuKien troiThoiGian(int ms) {
     if (!daBatDau || xong) return const SuKien(LoaiSuKien.boQua);
+    if (thuGian) {
+      _msThuGian += ms;
+      return const SuKien(LoaiSuKien.boQua);
+    }
     msConLai = max(0, msConLai - ms);
     return thua ? const SuKien(LoaiSuKien.thua) : const SuKien(LoaiSuKien.boQua);
   }
@@ -89,7 +97,7 @@ class VanChoi {
     chuoiDaiNhat = max(chuoiDaiNhat, chuoi);
     // Giữ công thức bản web (scoreManager.js): +25% mỗi bậc chuỗi (tối đa 12 bậc), tới +60% theo thời gian còn lại.
     final heSoChuoi = 1 + min(chuoi - 1, 12) * 0.25;
-    final heSoGio = 1 + (msConLai / (capDo.giay * 1000)) * 0.6;
+    final heSoGio = thuGian ? 1.0 : 1 + (msConLai / (capDo.giay * 1000)) * 0.6;
     final cong = max(1, (capDo.diemGoc * heSoChuoi * heSoGio).round());
     diem += cong;
     if (ban.daSach) return SuKien(LoaiSuKien.thang, duong: duong, diemCong: cong);

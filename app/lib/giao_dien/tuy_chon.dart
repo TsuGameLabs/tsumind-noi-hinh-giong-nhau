@@ -1,11 +1,12 @@
 import 'package:tsumind_game_kit/tsumind_game_kit.dart';
 
-/// Tuỳ chọn riêng của Nối Hình: chủ đề ô hình và cấp chơi gần nhất.
+/// Tuỳ chọn riêng của Nối Hình: chủ đề ô hình, cấp chơi gần nhất, chế độ thư giãn.
 class TuyChon {
   TuyChon._(this._kho) {
     final d = _kho.doc();
     _chuDe = d['chu_de'] as String? ?? theoCap;
     _capCuoi = d['cap_cuoi'] as int? ?? 0;
+    _thuGian = d['thu_gian'] as bool? ?? false;
   }
 
   static const theoCap = 'theo-cap';
@@ -17,9 +18,17 @@ class TuyChon {
   final KhoLuu _kho;
   late String _chuDe;
   late int _capCuoi;
+  late bool _thuGian;
 
   String get chuDe => _chuDe;
   int get capCuoi => _capCuoi;
+
+  /// Chơi không tính giờ.
+  bool get thuGian => _thuGian;
+  set thuGian(bool v) {
+    _thuGian = v;
+    _luu();
+  }
 
   set chuDe(String v) {
     _chuDe = v;
@@ -32,5 +41,5 @@ class TuyChon {
     _luu();
   }
 
-  void _luu() => _kho.ghi({'chu_de': _chuDe, 'cap_cuoi': _capCuoi});
+  void _luu() => _kho.ghi({'chu_de': _chuDe, 'cap_cuoi': _capCuoi, 'thu_gian': _thuGian});
 }

@@ -6,6 +6,10 @@
 
 ## [1.1.0] - chờ ký và đăng
 
+### Thêm
+- Nhịp chơi Thư giãn: không giới hạn giờ, dọn sạch bàn được 1 sao và mở cấp kế tiếp. Chọn ở màn Chọn cấp.
+- Bộ âm thanh riêng tự tổng hợp cho chạm, đúng, sai, thắng thay tiếng "tách" của hệ thống; tắt được trong Cài đặt.
+
 ### Đổi
 - Giao diện riêng (phiếu game-kit BG-0043): bản đồ tàu điện. Mỗi lần nối là một tuyến màu chạy từ ga này tới ga kia rồi hai ô tan đi; màn chính tự vẽ năm tuyến mẫu; chọn cấp là lộ trình tám ga.
 - Ô hình lớn hơn, lấp chỗ trống trên màn. Thanh giờ có hai ga ghi mốc 3 sao và 2 sao.

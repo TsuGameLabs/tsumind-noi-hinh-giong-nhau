@@ -292,7 +292,9 @@ class _ManChonCapState extends State<ManChonCap> {
         backgroundColor: Colors.transparent,
         appBar: AppBar(title: Text('Chọn cấp · ${kl.tongSao(dsCapDo.length)}/${dsCapDo.length * 3} sao')),
         body: SafeArea(
-          child: LayoutBuilder(builder: (context, k) {
+          child: Column(children: [
+            _chonNhip(mau),
+            Expanded(child: LayoutBuilder(builder: (context, k) {
             final soCot = k.maxWidth >= 700 ? 4 : 2;
             final soHang = dsCapDo.length ~/ soCot;
             final rongO = (k.maxWidth - 24) / soCot;
@@ -314,8 +316,67 @@ class _ManChonCapState extends State<ManChonCap> {
                 ),
               ),
             );
-          }),
+            })),
+          ]),
         ),
+      ),
+    );
+  }
+
+  /// Hai nhịp chơi: tính giờ (tối đa 3 sao) hoặc thư giãn (không giới hạn giờ, 1 sao).
+  Widget _chonNhip(MauTau mau) {
+    final dv = DichVuGame.cua(context);
+    final tc = TuyChon.cua(dv.noi);
+    return Container(
+      constraints: const BoxConstraints(maxWidth: 520),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
+      child: MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1.4,
+        child: Row(children: [
+          for (final (nhan, phu, bt, giaTri) in const [
+            ('Tính giờ', 'tối đa 3 sao', Icons.timer_rounded, false),
+            ('Thư giãn', 'không giới hạn giờ', Icons.spa_rounded, true),
+          ])
+            Expanded(
+              child: Semantics(
+                button: true,
+                selected: tc.thuGian == giaTri,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: Material(
+                    color: tc.thuGian == giaTri ? MauTau.xanhBien : mau.bien,
+                    shape: StadiumBorder(side: BorderSide(color: tc.thuGian == giaTri ? Colors.white : mau.tuyenTat, width: 2)),
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      onTap: () {
+                        dv.phanHoi.cham();
+                        setState(() => tc.thuGian = giaTri);
+                      },
+                      child: Container(
+                        constraints: const BoxConstraints(minHeight: 52),
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                        alignment: Alignment.center,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Builder(builder: (context) {
+                            final chu = tc.thuGian == giaTri ? Colors.white : mau.chu;
+                            return Row(children: [
+                              Icon(bt, color: chu),
+                              const SizedBox(width: 8),
+                              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                Text(nhan, style: TextStyle(color: chu, fontSize: 15, height: 1.2, fontWeight: FontWeight.w800)),
+                                Text(phu, style: TextStyle(color: chu, fontSize: 12, height: 1.2, fontWeight: FontWeight.w600)),
+                              ]),
+                            ]);
+                          }),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ]),
       ),
     );
   }
