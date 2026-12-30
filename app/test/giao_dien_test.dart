@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:noi_hinh_giong_nhau/giao_dien/ban_do.dart';
 import 'package:noi_hinh_giong_nhau/giao_dien/man_choi.dart';
 import 'package:noi_hinh_giong_nhau/giao_dien/man_phu.dart';
 import 'package:noi_hinh_giong_nhau/loi/cap_do.dart';
@@ -68,6 +69,21 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('Hết giờ!'), findsOneWidget);
     expect(SoKyLuc(n, thongTinGame.id).daMo(1), isFalse);
+  });
+
+  testWidgets('chọn Thư giãn: lưu lại, màn chơi không có thanh giờ và không thua', (t) async {
+    final n = noiDaXemHuongDan();
+    await t.pumpWidget(UngDungGame(thongTin: thongTinGame, noi: n, manDau: (_) => const ManChonCap()));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Thư giãn'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Làm quen'));
+    await t.pumpAndSettle();
+    expect(find.byType(ThanhGio), findsNothing);
+    await t.tap(find.byKey(const ValueKey('o-1-1')));
+    await t.pump(const Duration(minutes: 10));
+    await t.pumpAndSettle();
+    expect(find.text('Hết giờ!'), findsNothing);
   });
 
   testWidgets('gợi ý trừ lượt và đánh dấu hai ô', (t) async {

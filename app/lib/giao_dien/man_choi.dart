@@ -73,7 +73,7 @@ class _ManChoiState extends State<ManChoi> {
     final tc = TuyChon.cua(DichVuGame.cua(context).noi);
     tc.capCuoi = _cap;
     _chuDe = chuDeTheoId(tc.chuDe == TuyChon.theoCap ? _c.chuDe : tc.chuDe);
-    _van = VanChoi(_c, hatGiong: widget.hatGiong);
+    _van = VanChoi(_c, hatGiong: widget.hatGiong, thuGian: tc.thuGian);
     _tamDung = false;
     _duong = null;
     _goiY = null;
@@ -92,13 +92,13 @@ class _ManChoiState extends State<ManChoi> {
 
   void _tic() {
     if (!mounted || _tamDung || _dangMoHop || !_van.daBatDau || _van.xong) return;
-    final giayTruoc = _van.giayConLai;
+    final giayTruoc = _van.msDaChoi ~/ 1000;
     final sk = _van.troiThoiGian(_nhip.inMilliseconds);
     if (sk.loai == LoaiSuKien.thua) {
       DichVuGame.cua(context).phanHoi.sai();
       setState(() {});
       unawaited(_ketThuc());
-    } else if (_van.giayConLai != giayTruoc) {
+    } else if (_van.msDaChoi ~/ 1000 != giayTruoc) {
       setState(() {});
     }
   }
@@ -160,7 +160,7 @@ class _ManChoiState extends State<ManChoi> {
           dv.phanHoi.thang();
           unawaited(_ketThuc());
         } else {
-          dv.phanHoi.dung();
+          dv.phanHoi.dung(_van.chuoi);
           if (sk.tuTron) _bao('Hết nước đi - đã tự xáo lại bàn');
         }
       case LoaiSuKien.thua:
@@ -218,7 +218,10 @@ class _ManChoiState extends State<ManChoi> {
       soLieu: [
         ('Điểm', '${kq.diem}'),
         ('Cặp đã nối', '${_van.soCapDaNoi}/${_c.soCap}'),
-        if (thang) ('Thời gian còn', '${dinhDangGiay(_van.giayConLai)}  (3 sao: ≥ ${dinhDangGiay((_c.giay / 2).ceil())})'),
+        if (_van.thuGian)
+          ('Thời gian', '${dinhDangGiay(kq.giay)}  (tính giờ để được 3 sao)')
+        else if (thang)
+          ('Thời gian còn', '${dinhDangGiay(_van.giayConLai)}  (3 sao: ≥ ${dinhDangGiay((_c.giay / 2).ceil())})'),
         ('Chuỗi dài nhất', '${_van.chuoiDaiNhat}'),
       ],
     );
@@ -302,11 +305,11 @@ class _ManChoiState extends State<ManChoi> {
                         _so('Điểm', '${_van.diem}', mau),
                         _so('Chuỗi', _van.chuoi > 1 ? 'x${_van.chuoi}' : '-', mau),
                         _so('Cặp', '${_van.soCapDaNoi}/${_c.soCap}', mau),
-                        _so('Còn', dinhDangGiay(_van.giayConLai), mau),
+                        _van.thuGian ? _so('Thư giãn', dinhDangGiay(_van.msDaChoi ~/ 1000), mau) : _so('Còn', dinhDangGiay(_van.giayConLai), mau),
                       ]),
                     ),
                   ),
-                  Container(constraints: const BoxConstraints(maxWidth: 640), padding: const EdgeInsets.fromLTRB(16, 2, 16, 0), child: ThanhGio(con: _van.msConLai / (_c.giay * 1000), giay: _van.giayConLai)),
+                  if (!_van.thuGian) Container(constraints: const BoxConstraints(maxWidth: 640), padding: const EdgeInsets.fromLTRB(16, 2, 16, 0), child: ThanhGio(con: _van.msConLai / (_c.giay * 1000), giay: _van.giayConLai)),
                   Expanded(
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),

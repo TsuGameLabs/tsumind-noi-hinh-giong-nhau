@@ -24,6 +24,7 @@
 
 ## Đã hoàn thành (mới nhất trên cùng)
 
+- 30/12/2026 - Nâng cấp thêm vào bản 1.1.0 (chưa ký, chưa đăng): Nhịp chơi Thư giãn: không giới hạn giờ, dọn sạch bàn được 1 sao và mở cấp kế tiếp. Chọn ở màn Chọn cấp. Âm thanh từ gói chung. Chi tiết ở `CHANGELOG.md`.
 - 26/12/2026 - Gỡ `web/` (ADR-0003 game-kit mục 4.4, sửa 26/12/2026: chưa có người chơi thật nên không chờ APK đầu tiên). Tên miền
   `noi-hinh-giong-nhau.tsumind.com` / `.tsudev.com` 301 về `https://game.tsumind.com/noi-hinh-giong-nhau/` (kiểm `curl`). Còn: chủ dự án ký + đăng APK 1.0.0.
 
