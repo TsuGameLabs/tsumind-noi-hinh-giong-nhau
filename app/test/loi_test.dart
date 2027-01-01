@@ -1,3 +1,4 @@
+import 'package:noi_hinh_giong_nhau/giao_dien/mat_o.dart';
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -240,5 +241,12 @@ void main() {
       expect(c.saoTheoGiayCon((c.giay * 0.3).ceil()), 2);
       expect(c.saoTheoGiayCon(1), 1);
     });
+  });
+
+  test('chủ đề đã lưu ở bản cũ mà nay bỏ thì về chủ đề đầu', () {
+    for (final cu in ['dong-vat', 'trai-cay']) {
+      expect(chuDeTheoId(cu).id, 'cho-noi');
+    }
+    expect(chuDeTheoId('hinh-khoi').id, 'hinh-khoi');
   });
 }

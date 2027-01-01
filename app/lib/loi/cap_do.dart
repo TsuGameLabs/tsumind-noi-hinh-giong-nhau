@@ -43,12 +43,12 @@ const soTronMoiVan = 2;
 const msGiuChuoi = 4000;
 
 const dsCapDo = <CapDo>[
-  CapDo(ten: 'Làm quen', hang: 4, cot: 4, soLoai: 4, giay: 210, diemGoc: 40, chuDe: 'con-so', don: KieuDon.giuNguyen),
-  CapDo(ten: 'Nhanh mắt', hang: 6, cot: 4, soLoai: 6, giay: 190, diemGoc: 55, chuDe: 'con-so', don: KieuDon.giuNguyen),
-  CapDo(ten: 'Tập trung', hang: 6, cot: 5, soLoai: 8, giay: 170, diemGoc: 70, chuDe: 'dong-vat', don: KieuDon.xuong),
-  CapDo(ten: 'Ghi nhớ', hang: 8, cot: 5, soLoai: 10, giay: 160, diemGoc: 90, chuDe: 'dong-vat', don: KieuDon.xuong),
-  CapDo(ten: 'Tăng tốc', hang: 8, cot: 6, soLoai: 12, giay: 170, diemGoc: 115, chuDe: 'trai-cay', don: KieuDon.trai),
-  CapDo(ten: 'Đường dài', hang: 10, cot: 6, soLoai: 14, giay: 190, diemGoc: 145, chuDe: 'trai-cay', don: KieuDon.phai),
+  CapDo(ten: 'Làm quen', hang: 4, cot: 4, soLoai: 4, giay: 210, diemGoc: 40, chuDe: 'cho-noi', don: KieuDon.giuNguyen),
+  CapDo(ten: 'Nhanh mắt', hang: 6, cot: 4, soLoai: 6, giay: 190, diemGoc: 55, chuDe: 'cho-noi', don: KieuDon.giuNguyen),
+  CapDo(ten: 'Tập trung', hang: 6, cot: 5, soLoai: 8, giay: 170, diemGoc: 70, chuDe: 'cho-noi', don: KieuDon.xuong),
+  CapDo(ten: 'Ghi nhớ', hang: 8, cot: 5, soLoai: 10, giay: 160, diemGoc: 90, chuDe: 'con-so', don: KieuDon.xuong),
+  CapDo(ten: 'Tăng tốc', hang: 8, cot: 6, soLoai: 12, giay: 170, diemGoc: 115, chuDe: 'cho-noi', don: KieuDon.trai),
+  CapDo(ten: 'Đường dài', hang: 10, cot: 6, soLoai: 14, giay: 190, diemGoc: 145, chuDe: 'cho-noi', don: KieuDon.phai),
   CapDo(ten: 'Siêu tốc', hang: 10, cot: 7, soLoai: 16, giay: 200, diemGoc: 175, chuDe: 'hinh-khoi', don: KieuDon.xuong),
-  CapDo(ten: 'Cao thủ', hang: 10, cot: 8, soLoai: 18, giay: 220, diemGoc: 220, chuDe: 'hinh-khoi', don: KieuDon.trai),
+  CapDo(ten: 'Cao thủ', hang: 10, cot: 8, soLoai: 18, giay: 220, diemGoc: 220, chuDe: 'cho-noi', don: KieuDon.trai),
 ];

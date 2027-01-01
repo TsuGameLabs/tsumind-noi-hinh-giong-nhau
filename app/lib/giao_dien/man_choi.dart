@@ -34,6 +34,9 @@ class ManChoi extends StatefulWidget {
 class _ManChoiState extends State<ManChoi> {
   static const _nhip = Duration(milliseconds: 100);
 
+  /// Ghe chạy hết tuyến rồi tuyến tan (không chặn lượt chạm kế tiếp).
+  static const _msNoi = 640;
+
   late int _cap = widget.chiSoCap;
   late VanChoi _van;
   late ChuDeO _chuDe;
@@ -76,6 +79,7 @@ class _ManChoiState extends State<ManChoi> {
     final tc = TuyChon.cua(DichVuGame.cua(context).noi);
     tc.capCuoi = _cap;
     _chuDe = chuDeTheoId(tc.chuDe == TuyChon.theoCap ? _c.chuDe : tc.chuDe);
+    napAnh(context, _chuDe);
     _van = VanChoi(_c, hatGiong: widget.hatGiong, thuGian: tc.thuGian);
     _luotGhi = null;
     _tamDung = false;
@@ -157,7 +161,7 @@ class _ManChoiState extends State<ManChoi> {
           if (_goiY != null && !_conGoiY) _goiY = null;
           _noiNoi = (diem: sk.diemCong, chuoi: _van.chuoi, ma: ma);
         });
-        Timer(_tl(460), () {
+        Timer(_tl(_msNoi), () {
           if (mounted && _maDuong == ma) setState(() => _duong = null);
         });
         if (sk.loai == LoaiSuKien.thang) {
@@ -384,19 +388,19 @@ class _ManChoiState extends State<ManChoi> {
         ),
       );
 
-  /// Bàn: ô rộng nhất có thể, cao hơn rộng tối đa 1,25 lần để lấp chỗ trống. Mép chừa 0,2 ô cho tuyến đi vòng ngoài.
+  /// Bàn: ô rộng nhất có thể, cao hơn rộng tối đa 1,2 lần để lấp chỗ trống. Mép chừa 0,2 ô cho tuyến đi vòng ngoài.
   Widget _veBan(Size vung) {
     const le = 0.2;
     final hang = _c.hang, cot = _c.cot;
     var r = max(0.0, vung.width / (cot + 2 * le)), c = max(0.0, vung.height / (hang + 2 * le));
-    r = min(r, c * 1.1);
-    c = min(c, r * 1.25);
+    r = min(r, c);
+    c = min(c, r * 1.2);
     // Tâm của ô (h, c) trong lưới có viền; hàng/cột viền nằm giữa phần lề.
     double truc(int i, int n, double o) => i == 0 ? o * le * 0.45 : (i == n + 1 ? o * (n + le * 1.55) : o * (le + i - 0.5));
     Offset tam(Diem d) => Offset(truc(d.c, cot, r), truc(d.h, hang, c));
     final s = min(r, c);
     final mauTuyen = MauTau.tuyen[_maDuong % MauTau.tuyen.length];
-    final truot = _tl(220);
+    final truot = _tl(360);
     final g = _conGoiY ? _goiY : null;
     return Center(
       child: SizedBox(
@@ -409,7 +413,7 @@ class _ManChoiState extends State<ManChoi> {
               AnimatedPositioned(
                 key: ValueKey('o-$id'),
                 duration: truot,
-                curve: Curves.easeOutCubic,
+                curve: const _RoiNay(),
                 left: tam(d).dx - r / 2,
                 top: tam(d).dy - c / 2,
                 width: r,
@@ -437,10 +441,10 @@ class _ManChoiState extends State<ManChoi> {
                       child: TweenAnimationBuilder<double>(
                         key: ValueKey('tan-$_maDuong-${d.h}-${d.c}'),
                         tween: Tween(begin: 1, end: 0),
-                        duration: _tl(460),
+                        duration: _tl(_msNoi),
                         curve: const Interval(0.45, 1),
-                        builder: (context, t, con) => Opacity(opacity: t, child: Transform.scale(scale: 0.4 + 0.6 * t, child: con)),
-                        child: _MatO(chuDe: _chuDe, loai: _loaiVuaNoi, vien: mauTuyen, day: 3),
+                        builder: (context, t, con) => Opacity(opacity: t, child: Transform.scale(scale: 0.3 + 0.7 * t + 0.35 * sin(t * pi), child: con)),
+                        child: OGo(chuDe: _chuDe, loai: _loaiVuaNoi, vien: mauTuyen),
                       ),
                     ),
                   ),
@@ -451,7 +455,7 @@ class _ManChoiState extends State<ManChoi> {
                   child: TweenAnimationBuilder<double>(
                     key: ValueKey(_maDuong),
                     tween: Tween(begin: 0, end: 1),
-                    duration: _tl(460),
+                    duration: _tl(_msNoi),
                     builder: (context, t, _) => CustomPaint(painter: _VeDuong([for (final d in _duong!) tam(d)], s, mauTuyen, t)),
                   ),
                 ),
@@ -516,7 +520,7 @@ class _O extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final vien = sai ? MauTau.doDam : (dangChon ? MauTau.tuyen[1] : (goiY ? MauTau.tuyen[3] : const Color(0xFFB9B2A3)));
+    final vien = sai ? MauTau.doDam : (dangChon ? MauTau.tuyen[1] : (goiY ? MauTau.tuyen[3] : null));
     final ten = chuDe.mat[loai % chuDe.mat.length].$1;
     return Semantics(
       button: true,
@@ -528,38 +532,33 @@ class _O extends StatelessWidget {
         child: AnimatedScale(
           scale: dangChon ? 1.08 : 1,
           duration: thoiLuong,
-          child: ExcludeSemantics(child: _MatO(chuDe: chuDe, loai: loai, vien: vien, day: dangChon || goiY || sai ? 4 : 1.5, noi: dangChon)),
+          curve: Curves.easeOutBack,
+          // Nối không được thì ô lắc ngang rồi đứng lại.
+          child: TweenAnimationBuilder<double>(
+            tween: Tween(begin: 0, end: sai ? 1 : 0),
+            duration: sai ? thoiLuong * 2 : Duration.zero,
+            builder: (context, v, con) => Transform.translate(offset: Offset(sin(v * pi * 5) * 5 * (1 - v), 0), child: con),
+            child: ExcludeSemantics(child: OGo(chuDe: chuDe, loai: loai, vien: vien, noi: dangChon)),
+          ),
         ),
       ),
     );
   }
 }
 
-/// Mặt ô: biển trắng bo góc, viền theo trạng thái. Nền luôn sáng ở cả hai chế độ để hình giữ đúng màu.
-class _MatO extends StatelessWidget {
-  const _MatO({required this.chuDe, required this.loai, required this.vien, required this.day, this.noi = false});
-  final ChuDeO chuDe;
-  final int loai;
-  final Color vien;
-  final double day;
-  final bool noi;
+/// Ô dồn lại: tăng tốc như vật rơi, chạm đáy thì nảy lên hai nhịp nhỏ dần.
+class _RoiNay extends Curve {
+  const _RoiNay();
 
   @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.all(1.5),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: const Color(0xFFFFFDF8),
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: vien, width: day),
-            boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: noi ? 0.28 : 0.14), blurRadius: noi ? 8 : 2, offset: const Offset(0, 1.5))],
-          ),
-          child: Padding(padding: EdgeInsets.all(max(2, day)), child: VeMatO(chuDe: chuDe, chiSo: loai)),
-        ),
-      );
+  double transformInternal(double t) {
+    if (t < 0.62) return (t / 0.62) * (t / 0.62);
+    if (t < 0.86) return 1 - 0.07 * sin((t - 0.62) / 0.24 * pi);
+    return 1 - 0.02 * sin((t - 0.86) / 0.14 * pi);
+  }
 }
 
-/// Tuyến nối: vẽ dần từ ga đầu tới ga cuối, có đầu tàu sáng, rồi mờ đi.
+/// Tuyến nối: chiếc ghe chạy từ ô đầu tới ô cuối, để lại vệt nước màu tuyến; tới nơi thì nước bắn lên rồi rơi xuống.
 class _VeDuong extends CustomPainter {
   _VeDuong(this.duong, this.s, this.mau, this.t);
   final List<Offset> duong;
@@ -579,8 +578,17 @@ class _VeDuong extends CustomPainter {
       ..drawPath(doan, butTuyen(Colors.white.withValues(alpha: mo), day + 5))
       ..drawPath(doan, butTuyen(mau.withValues(alpha: mo), day));
     veGa(canvas, duong.first, day * 0.9, mau.withValues(alpha: mo), ruot: Colors.white.withValues(alpha: mo));
-    final dau = m.getTangentForOffset(m.length * ve)?.position ?? duong.last;
-    veGa(canvas, dau, day * 0.9, mau.withValues(alpha: mo), ruot: Colors.white.withValues(alpha: mo));
+    final dau = m.getTangentForOffset(m.length * ve);
+    if (dau == null) return;
+    veGhe(canvas, dau.position, atan2(dau.vector.dy, dau.vector.dx), s * 0.62, mau, mo);
+    if (t > 0.45) {
+      final g = (t - 0.45) / 0.55;
+      for (var i = 0; i < 12; i++) {
+        final goc = -pi / 2 + (i - 5.5) * 0.26, toc = s * (1.3 + 0.5 * ((i * 7) % 5) / 4);
+        final o = dau.position + Offset(cos(goc), sin(goc)) * (toc * g) + Offset(0, s * 1.5 * g * g);
+        canvas.drawCircle(o, s * (0.05 + 0.03 * (i % 3)) * (1 - 0.5 * g), Paint()..color = (i.isEven ? const Color(0xFF8FD6E0) : Colors.white).withValues(alpha: 1 - g));
+      }
+    }
   }
 
   @override
