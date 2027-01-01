@@ -40,6 +40,9 @@ class _ManChoiState extends State<ManChoi> {
   Timer? _dongHo;
   bool _tamDung = false;
   bool _dangMoHop = false;
+
+  /// Lượt ghi kỷ lục của ván này; `null` là chưa ghi.
+  Future<bool>? _luotGhi;
   bool _daKhoiTao = false;
 
   /// Danh tính ô (để ô trượt có hoạt ảnh khi dồn): vị trí -> id.
@@ -74,6 +77,7 @@ class _ManChoiState extends State<ManChoi> {
     tc.capCuoi = _cap;
     _chuDe = chuDeTheoId(tc.chuDe == TuyChon.theoCap ? _c.chuDe : tc.chuDe);
     _van = VanChoi(_c, hatGiong: widget.hatGiong, thuGian: tc.thuGian);
+    _luotGhi = null;
     _tamDung = false;
     _duong = null;
     _goiY = null;
@@ -194,20 +198,29 @@ class _ManChoiState extends State<ManChoi> {
     });
   }
 
+  KetQuaLuot get _ketQua => KetQuaLuot(
+    diem: _van.diem,
+    sao: _van.sao,
+    giay: (_van.msDaChoi / 1000).round(),
+    luot: _van.chuoiDaiNhat,
+    ngay: DateTime.now(),
+  );
+
+  /// Ghi kỷ lục của ván vừa thắng, mỗi ván đúng một lần.
+  Future<bool> _ghiKyLuc() => _luotGhi ??= DichVuGame.cua(context).kyLuc.ghi(_cap, _ketQua);
+
+  /// Màn khoá cập nhật sắp hiện: ván đã thắng mà chưa ghi thì ghi ngay. Ván dở không có kết quả để ghi.
+  Future<void> _ghiTruocKhoa() async {
+    if (_van.thang) await _ghiKyLuc();
+  }
+
   Future<void> _ketThuc() async {
-    final dv = DichVuGame.cua(context);
     _dangMoHop = true;
     await Future<void>.delayed(_tl(500));
     if (!mounted) return;
     final thang = _van.thang;
-    final kq = KetQuaLuot(
-      diem: _van.diem,
-      sao: _van.sao,
-      giay: (_van.msDaChoi / 1000).round(),
-      luot: _van.chuoiDaiNhat,
-      ngay: DateTime.now(),
-    );
-    final moi = thang && await dv.kyLuc.ghi(_cap, kq);
+    final kq = _ketQua;
+    final moi = thang && await _ghiKyLuc();
     if (!mounted) return;
     final chon = await moKetQua(
       context,
@@ -271,6 +284,7 @@ class _ManChoiState extends State<ManChoi> {
     );
     return GiuVan(
       ban: _van.daBatDau,
+      ghi: _ghiTruocKhoa,
       child: TuTamDung(
         khiAn: () {
           if (dangChoi && !_tamDung && !_dangMoHop) unawaited(_moTamDung());
