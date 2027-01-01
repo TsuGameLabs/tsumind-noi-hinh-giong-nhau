@@ -41,6 +41,7 @@ void main() {
     final n = noiDaXemHuongDan();
     await t.pumpWidget(UngDungGame(thongTin: thongTinGame, noi: n, manDau: (_) => const ManChoi(chiSoCap: 0, hatGiong: hat)));
     await t.pumpAndSettle();
+    expect(t.widget<GiuVan>(find.byType(GiuVan)).ban, isFalse, reason: 'chưa bắt đầu thì không hoãn khoá cập nhật');
     final mau = VanChoi(dsCapDo[0], hatGiong: hat);
     while (!mau.xong) {
       final (a, b) = mau.ban.timCapBatKy()!;
@@ -53,6 +54,7 @@ void main() {
     }
     await t.pumpAndSettle();
     expect(find.text('Hoàn thành cấp 1'), findsOneWidget);
+    expect(t.widget<GiuVan>(find.byType(GiuVan)).ban, isTrue, reason: 'hộp kết quả còn mở: vẫn hoãn khoá');
     expect(find.descendant(of: find.byType(AlertDialog), matching: find.bySemanticsLabel('3 trên 3 sao')), findsOneWidget);
     expect(find.text('Kỷ lục mới!'), findsOneWidget);
     expect(SoKyLuc(n, thongTinGame.id).daMo(1), isTrue);

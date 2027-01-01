@@ -269,82 +269,85 @@ class _ManChoiState extends State<ManChoi> {
       disabledBackgroundColor: mau.bien.withValues(alpha: 0.6),
       shape: StadiumBorder(side: BorderSide(color: mau.vienBien, width: 2)),
     );
-    return TuTamDung(
-      khiAn: () {
-        if (dangChoi && !_tamDung && !_dangMoHop) unawaited(_moTamDung());
-      },
-      child: PopScope(
-        canPop: !dangChoi,
-        onPopInvokedWithResult: (daPop, _) {
-          if (!daPop) unawaited(_moTamDung());
+    return GiuVan(
+      ban: _van.daBatDau,
+      child: TuTamDung(
+        khiAn: () {
+          if (dangChoi && !_tamDung && !_dangMoHop) unawaited(_moTamDung());
         },
-        child: NenBanDo(
-          child: Scaffold(
-            backgroundColor: Colors.transparent,
-            appBar: AppBar(
-              title: Column(children: [
-                Text('Cấp ${_cap + 1} · ${_c.ten}'),
-                if (_c.don != KieuDon.giuNguyen)
-                  Text('Sau mỗi lần nối: ${tenKieuDon(_c.don).toLowerCase()}',
-                      textScaler: TextScaler.noScaling, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: mau.chu)),
-              ]),
-              actions: [
-                IconButton(tooltip: 'Tạm dừng', onPressed: dangChoi ? _moTamDung : null, icon: const Icon(Icons.pause_rounded)),
-              ],
-            ),
-            body: SafeArea(
-              child: Column(
-                children: [
-                  // Chữ quá lớn ở đây làm ô trên bàn nhỏ dưới 48 dp.
-                  MediaQuery.withClampedTextScaling(
-                    maxScaleFactor: 1.3,
-                    child: Container(
-                      constraints: const BoxConstraints(maxWidth: 640),
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
-                      child: Row(children: [
-                        _so('Điểm', '${_van.diem}', mau),
-                        _so('Chuỗi', _van.chuoi > 1 ? 'x${_van.chuoi}' : '-', mau),
-                        _so('Cặp', '${_van.soCapDaNoi}/${_c.soCap}', mau),
-                        _van.thuGian ? _so('Thư giãn', dinhDangGiay(_van.msDaChoi ~/ 1000), mau) : _so('Còn', dinhDangGiay(_van.giayConLai), mau),
-                      ]),
-                    ),
-                  ),
-                  if (!_van.thuGian) Container(constraints: const BoxConstraints(maxWidth: 640), padding: const EdgeInsets.fromLTRB(16, 2, 16, 0), child: ThanhGio(con: _van.msConLai / (_c.giay * 1000), giay: _van.giayConLai)),
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                      child: LayoutBuilder(builder: (context, k) => _veBan(k.biggest)),
-                    ),
-                  ),
-                  MediaQuery.withClampedTextScaling(
-                    maxScaleFactor: 1.5,
-                    child: Container(
-                      constraints: const BoxConstraints(maxWidth: 640),
-                      padding: const EdgeInsets.fromLTRB(16, 2, 16, 8),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: FilledButton.icon(
-                              onPressed: dangChoi && _van.goiYCon > 0 ? _xinGoiY : null,
-                              icon: const Icon(Icons.lightbulb_rounded),
-                              label: FittedBox(child: Text('Gợi ý (${_van.goiYCon})')),
-                              style: kieuNut,
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: FilledButton.icon(
-                              onPressed: dangChoi && _van.tronCon > 0 ? _tron : null,
-                              icon: const Icon(Icons.shuffle_rounded),
-                              label: FittedBox(child: Text('Trộn (${_van.tronCon})')),
-                              style: kieuNut,
-                            ),
-                          ),
-                        ],
+        child: PopScope(
+          canPop: !dangChoi,
+          onPopInvokedWithResult: (daPop, _) {
+            if (!daPop) unawaited(_moTamDung());
+          },
+          child: NenBanDo(
+            child: Scaffold(
+              backgroundColor: Colors.transparent,
+              appBar: AppBar(
+                title: Column(children: [
+                  Text('Cấp ${_cap + 1} · ${_c.ten}'),
+                  if (_c.don != KieuDon.giuNguyen)
+                    Text('Sau mỗi lần nối: ${tenKieuDon(_c.don).toLowerCase()}',
+                        textScaler: TextScaler.noScaling, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: mau.chu)),
+                ]),
+                actions: [
+                  IconButton(tooltip: 'Tạm dừng', onPressed: dangChoi ? _moTamDung : null, icon: const Icon(Icons.pause_rounded)),
+                ],
+              ),
+              body: SafeArea(
+                child: Column(
+                  children: [
+                    // Chữ quá lớn ở đây làm ô trên bàn nhỏ dưới 48 dp.
+                    MediaQuery.withClampedTextScaling(
+                      maxScaleFactor: 1.3,
+                      child: Container(
+                        constraints: const BoxConstraints(maxWidth: 640),
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        child: Row(children: [
+                          _so('Điểm', '${_van.diem}', mau),
+                          _so('Chuỗi', _van.chuoi > 1 ? 'x${_van.chuoi}' : '-', mau),
+                          _so('Cặp', '${_van.soCapDaNoi}/${_c.soCap}', mau),
+                          _van.thuGian ? _so('Thư giãn', dinhDangGiay(_van.msDaChoi ~/ 1000), mau) : _so('Còn', dinhDangGiay(_van.giayConLai), mau),
+                        ]),
                       ),
                     ),
-                  ),
-                ],
+                    if (!_van.thuGian) Container(constraints: const BoxConstraints(maxWidth: 640), padding: const EdgeInsets.fromLTRB(16, 2, 16, 0), child: ThanhGio(con: _van.msConLai / (_c.giay * 1000), giay: _van.giayConLai)),
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        child: LayoutBuilder(builder: (context, k) => _veBan(k.biggest)),
+                      ),
+                    ),
+                    MediaQuery.withClampedTextScaling(
+                      maxScaleFactor: 1.5,
+                      child: Container(
+                        constraints: const BoxConstraints(maxWidth: 640),
+                        padding: const EdgeInsets.fromLTRB(16, 2, 16, 8),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: FilledButton.icon(
+                                onPressed: dangChoi && _van.goiYCon > 0 ? _xinGoiY : null,
+                                icon: const Icon(Icons.lightbulb_rounded),
+                                label: FittedBox(child: Text('Gợi ý (${_van.goiYCon})')),
+                                style: kieuNut,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: FilledButton.icon(
+                                onPressed: dangChoi && _van.tronCon > 0 ? _tron : null,
+                                icon: const Icon(Icons.shuffle_rounded),
+                                label: FittedBox(child: Text('Trộn (${_van.tronCon})')),
+                                style: kieuNut,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
