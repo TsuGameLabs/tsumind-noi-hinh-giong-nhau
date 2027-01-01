@@ -8,6 +8,7 @@
 
 ### Đổi
 - Có bản mới khi đang chơi thì màn "Cần cập nhật ứng dụng" chờ tới hết ván (tối đa 10 phút), không làm mất ván và kết quả.
+- Kết quả luôn được ghi xuống máy trước khi màn này hiện.
 
 ## [1.1.0] - 30/12/2026
 
