@@ -4,10 +4,6 @@
 
 ## [Chưa phát hành]
 
-
-### Đổi
-- Mục Quyền riêng tư viết lại theo đúng cách ứng dụng đang hoạt động: dữ liệu lưu ở đâu, kết nối mạng để làm gì.
-
 ## [1.2.0] - 02/01/2027
 
 ### Thêm
@@ -15,6 +11,7 @@
 - Nối đúng thì có chiếc ghe chạy dọc tuyến, tới nơi nước bắn lên. Nối không được thì ô lắc ngang.
 
 ### Đổi
+- Mục Quyền riêng tư ở màn Giới thiệu chỉ nói nơi lưu tiến độ và các kết nối mạng.
 - Ô dồn lại rơi có gia tốc và nảy nhẹ. Các chuyển động này tắt khi máy bật giảm chuyển động.
 - Nền là bản đồ kênh rạch có lục bình; con số và hình khối vẽ lại trên cùng khay gỗ.
 
