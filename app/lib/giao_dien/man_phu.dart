@@ -213,11 +213,11 @@ class _TranhTuyen extends StatelessWidget {
 
   /// (chủ đề, chỉ số hình, các điểm của tuyến).
   static const _tuyen = [
-    ('dong-vat', 0, [Offset(0, 0), Offset(3, 0), Offset(3, 2)]),
-    ('trai-cay', 0, [Offset(0, 2), Offset(0, 4), Offset(2, 4)]),
-    ('hinh-khoi', 6, [Offset(1, 1), Offset(1, 3), Offset(4, 3)]),
-    ('dong-vat', 13, [Offset(4, 0), Offset(4, 2)]),
-    ('trai-cay', 7, [Offset(3, 4), Offset(4, 4)]),
+    ('cho-noi', 0, [Offset(0, 0), Offset(3, 0), Offset(3, 2)]),
+    ('cho-noi', 5, [Offset(0, 2), Offset(0, 4), Offset(2, 4)]),
+    ('cho-noi', 1, [Offset(1, 1), Offset(1, 3), Offset(4, 3)]),
+    ('cho-noi', 2, [Offset(4, 0), Offset(4, 2)]),
+    ('cho-noi', 3, [Offset(3, 4), Offset(4, 4)]),
   ];
 
   @override
@@ -232,16 +232,13 @@ class _TranhTuyen extends StatelessWidget {
                 for (final (i, (cd, hinh, d)) in _tuyen.indexed)
                   for (final (k, g) in [d.first, d.last].indexed)
                     Positioned(
-                      left: g.dx * _o + 4,
-                      top: g.dy * _o + 4,
-                      width: _o - 8,
-                      height: _o - 8,
+                      left: g.dx * _o + 1,
+                      top: g.dy * _o - 1,
+                      width: _o - 2,
+                      height: _o + 2,
                       child: Transform.scale(
                         scale: Interval(k == 0 ? i * 0.1 : i * 0.1 + 0.3, k == 0 ? i * 0.1 + 0.2 : i * 0.1 + 0.5, curve: Curves.easeOutBack).transform(tienDo.value),
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12), border: Border.all(color: MauTau.tuyen[i], width: 4)),
-                          child: Padding(padding: const EdgeInsets.all(3), child: VeMatO(chuDe: chuDeTheoId(cd), chiSo: hinh)),
-                        ),
+                        child: OGo(chuDe: chuDeTheoId(cd), loai: hinh, vien: MauTau.tuyen[i]),
                       ),
                     ),
               ]),
@@ -492,7 +489,7 @@ class _ManChuDeState extends State<ManChuDe> {
                     : Padding(
                         padding: const EdgeInsets.only(top: 8),
                         child: Wrap(spacing: 6, runSpacing: 6, children: [
-                          for (var k = 0; k < 5; k++) SizedBox(width: 40, height: 40, child: VeMatO(chuDe: cd, chiSo: k)),
+                          for (var k = 0; k < 5; k++) SizedBox(width: 44, height: 49, child: VeMatO(chuDe: cd, chiSo: k)),
                         ]),
                       ),
               ),

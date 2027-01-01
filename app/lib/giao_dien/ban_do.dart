@@ -3,10 +3,13 @@ import 'dart:math';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Bảng màu riêng của Nối Hình: bản đồ tàu điện - nền giấy, tuyến màu, biển ga.
+/// Bảng màu riêng của Nối Hình: bản đồ kênh rạch - nền giấy, dòng nước, tuyến ghe nhiều màu, bến ghé.
 class MauTau {
-  const MauTau._({required this.nen, required this.vach, required this.chu, required this.bien, required this.vienBien, required this.tuyenTat});
+  const MauTau._({required this.nen, required this.vach, required this.chu, required this.bien, required this.vienBien, required this.tuyenTat, required this.nuoc, required this.song});
   final Color nen, vach, chu;
+
+  /// Dòng kênh ở nền và gợn sóng trên đó.
+  final Color nuoc, song;
 
   /// Mặt và viền của biển ga; tuyến chưa mở.
   final Color bien, vienBien, tuyenTat;
@@ -25,6 +28,8 @@ class MauTau {
     bien: Color(0xFFFFFDF8),
     vienBien: Color(0xFF1A1D26),
     tuyenTat: Color(0xFFBDB6A6),
+    nuoc: Color(0xFFD3E7E4),
+    song: Color(0xFFB4D5D1),
   );
   static const _toi = MauTau._(
     nen: Color(0xFF12151C),
@@ -33,6 +38,8 @@ class MauTau {
     bien: Color(0xFF1E2430),
     vienBien: Color(0xFF8792A8),
     tuyenTat: Color(0xFF454D5E),
+    nuoc: Color(0xFF142A33),
+    song: Color(0xFF214250),
   );
 
   static MauTau cua(BuildContext context) => Theme.of(context).brightness == Brightness.light ? _sang : _toi;
@@ -67,6 +74,26 @@ void veGa(Canvas c, Offset o, double r, Color vien, {Color ruot = Colors.white})
     ..drawCircle(o, r * 0.58, Paint()..color = ruot);
 }
 
+/// Ghe nhìn từ trên xuống: thân gỗ nhọn hai đầu, mui màu tuyến. [dai] là chiều dài, [goc] là hướng mũi.
+void veGhe(Canvas c, Offset o, double goc, double dai, Color mui, double mo) {
+  final a = dai / 2, b = dai * 0.24;
+  Path than(double k) => Path()
+    ..moveTo(a * k, 0)
+    ..cubicTo(a * 0.45 * k, -b * 1.15 * k, -a * 0.5 * k, -b * 1.15 * k, -a * k, 0)
+    ..cubicTo(-a * 0.5 * k, b * 1.15 * k, a * 0.45 * k, b * 1.15 * k, a * k, 0)
+    ..close();
+  c
+    ..save()
+    ..translate(o.dx, o.dy)
+    ..rotate(goc)
+    ..drawPath(than(1.14), Paint()..color = Colors.white.withValues(alpha: mo))
+    ..drawPath(than(1), Paint()..color = const Color(0xFF6B3F1D).withValues(alpha: mo))
+    ..drawPath(than(0.78), Paint()..color = const Color(0xFFD9A465).withValues(alpha: mo))
+    ..drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(-a * 0.12, 0), width: a * 0.8, height: b * 1.5), Radius.circular(b * 0.4)), Paint()..color = mui.withValues(alpha: mo))
+    ..drawLine(Offset(-a * 0.45, 0), Offset(a * 0.2, 0), butTuyen(Colors.white.withValues(alpha: 0.6 * mo), max(1, b * 0.16)))
+    ..restore();
+}
+
 class _VeNen extends CustomPainter {
   _VeNen(this.mau);
   final MauTau mau;
@@ -75,17 +102,55 @@ class _VeNen extends CustomPainter {
   void paint(Canvas canvas, Size s) {
     canvas.drawRect(Offset.zero & s, Paint()..color = mau.nen);
     final w = s.width, h = s.height;
-    final but = butTuyen(mau.vach, 12);
-    for (final d in [
-      [Offset(-20, h * 0.18), Offset(w * 0.3, h * 0.18), Offset(w * 0.3, h * 0.52), Offset(w + 20, h * 0.52)],
-      [Offset(w * 0.78, -20), Offset(w * 0.78, h * 0.34), Offset(w * 0.12, h * 0.34), Offset(w * 0.12, h + 20)],
-      [Offset(-20, h * 0.78), Offset(w * 0.6, h * 0.78), Offset(w * 0.6, h + 20)],
-    ]) {
-      canvas.drawPath(duongTuyen(d, 48), but);
+    final kenh = [
+      duongTuyen([Offset(-40, h * 0.18), Offset(w * 0.3, h * 0.18), Offset(w * 0.3, h * 0.52), Offset(w + 40, h * 0.52)], 90),
+      duongTuyen([Offset(w * 0.78, -40), Offset(w * 0.78, h * 0.34), Offset(w * 0.12, h * 0.34), Offset(w * 0.12, h + 40)], 90),
+      duongTuyen([Offset(-40, h * 0.78), Offset(w * 0.6, h * 0.78), Offset(w * 0.6, h + 40)], 90),
+    ];
+    // Bờ trước, nước sau: chỗ các kênh gặp nhau thành một mặt nước liền.
+    for (final d in kenh) {
+      canvas.drawPath(d, butTuyen(mau.vach, 62));
     }
-    for (final o in [Offset(w * 0.3, h * 0.42), Offset(w * 0.78, h * 0.12), Offset(w * 0.12, h * 0.66), Offset(w * 0.42, h * 0.78)]) {
-      veGa(canvas, o, 14, mau.vach, ruot: mau.nen);
+    for (final d in kenh) {
+      canvas.drawPath(d, butTuyen(mau.nuoc, 50));
     }
+    final song = butTuyen(mau.song, 2);
+    for (final d in kenh) {
+      for (final m in d.computeMetrics()) {
+        for (var x = 20.0, i = 0; x < m.length; x += 46, i++) {
+          final t = m.getTangentForOffset(x);
+          if (t == null) continue;
+          final o = t.position + Offset(-t.vector.dy, t.vector.dx) * ((i % 3 - 1) * 13.0);
+          canvas.drawPath(
+            Path()
+              ..moveTo(o.dx - 9, o.dy)
+              ..quadraticBezierTo(o.dx - 4.5, o.dy - 4, o.dx, o.dy)
+              ..quadraticBezierTo(o.dx + 4.5, o.dy + 4, o.dx + 9, o.dy),
+            song,
+          );
+        }
+      }
+    }
+    for (final (x, y, k) in const [(0.3, 0.42, 1.0), (0.78, 0.27, 1.2), (0.12, 0.66, 1.1), (0.42, 0.78, 0.9), (0.86, 0.52, 1.0)]) {
+      _lucBinh(canvas, Offset(w * x, h * y), 11.0 * k);
+    }
+  }
+
+  /// Cụm lục bình: lá tròn xếp quanh, bông tím ở giữa; hoà vào màu nước để không tranh chỗ với ô hình.
+  void _lucBinh(Canvas canvas, Offset o, double r) {
+    final la = Color.lerp(mau.nuoc, const Color(0xFF4E8F57), 0.5)!, gan = Color.lerp(mau.nuoc, const Color(0xFF2F6B3B), 0.55)!;
+    for (var i = 0; i < 6; i++) {
+      final g = i * pi / 3 + 0.3, c = o + Offset(cos(g), sin(g)) * r * 1.15;
+      canvas
+        ..drawOval(Rect.fromCenter(center: c, width: r * 1.5, height: r * 1.3), Paint()..color = la)
+        ..drawLine(o, c + Offset(cos(g), sin(g)) * r * 0.4, butTuyen(gan, 1.4));
+    }
+    final bong = Paint()..color = Color.lerp(mau.nuoc, const Color(0xFF9257DB), 0.55)!;
+    for (var i = 0; i < 5; i++) {
+      final g = i * 2 * pi / 5;
+      canvas.drawCircle(o + Offset(cos(g), sin(g)) * r * 0.36, r * 0.32, bong);
+    }
+    canvas.drawCircle(o, r * 0.2, Paint()..color = Color.lerp(mau.nuoc, const Color(0xFFF0A818), 0.8)!);
   }
 
   @override

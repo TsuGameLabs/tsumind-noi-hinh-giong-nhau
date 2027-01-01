@@ -1,10 +1,13 @@
 import 'package:tsumind_game_kit/tsumind_game_kit.dart';
 
+import 'mat_o.dart';
+
 /// Tuỳ chọn riêng của Nối Hình: chủ đề ô hình, cấp chơi gần nhất, chế độ thư giãn.
 class TuyChon {
   TuyChon._(this._kho) {
     final d = _kho.doc();
-    _chuDe = d['chu_de'] as String? ?? theoCap;
+    final cd = d['chu_de'] as String? ?? theoCap;
+    _chuDe = cd == theoCap ? cd : chuDeTheoId(cd).id; // chủ đề bản cũ đã bỏ thì về chủ đề đầu
     _capCuoi = d['cap_cuoi'] as int? ?? 0;
     _thuGian = d['thu_gian'] as bool? ?? false;
   }

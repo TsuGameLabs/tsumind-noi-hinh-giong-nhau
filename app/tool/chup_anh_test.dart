@@ -39,13 +39,16 @@ void main() {
     const hat = 6;
     await t.pumpWidget(UngDungGame(thongTin: thongTinGame, noi: noi(), manDau: (_) => const ManChoi(chiSoCap: 4, hatGiong: hat)));
     await t.pumpAndSettle();
+    await choAnh(t);
     final v = VanChoi(dsCapDo[4], hatGiong: hat);
     Future<void> cham(({int h, int c}) d) async {
       await t.tap(find.byKey(ValueKey('o-${d.h}-${d.c}')));
       await t.pump(const Duration(milliseconds: 60));
     }
 
-    for (var k = 0; k < 6; k++) {
+    // Nối tới khi gặp cặp có tuyến dài để thấy rõ chiếc ghe.
+    bool dai((({int h, int c}), ({int h, int c})) x) => (x.$1.h - x.$2.h).abs() + (x.$1.c - x.$2.c).abs() >= 4;
+    for (var k = 0; k < 14 && (k < 5 || !dai(v.ban.timCapBatKy()!)); k++) {
       final (a, b) = v.ban.timCapBatKy()!;
       v
         ..cham(a)
@@ -58,7 +61,7 @@ void main() {
     final (a, b) = v.ban.timCapBatKy()!;
     await cham(a);
     await cham(b);
-    await t.pump(const Duration(milliseconds: 150));
+    await t.pump(const Duration(milliseconds: 190));
     await chup(t, 'anh/2-dang-noi.png');
     await t.pumpAndSettle();
   });

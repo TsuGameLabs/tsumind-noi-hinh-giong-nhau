@@ -4,6 +4,19 @@
 
 ## [Chưa phát hành]
 
+## [1.2.0] - 02/01/2027
+
+### Thêm
+- Chủ đề "Chợ nổi miền Tây": 18 hình tự vẽ đặt trong khay gỗ (ghe, nón lá, khăn rằn, sầu riêng, hủ tiếu...).
+- Nối đúng thì có chiếc ghe chạy dọc tuyến, tới nơi nước bắn lên. Nối không được thì ô lắc ngang.
+
+### Đổi
+- Ô dồn lại rơi có gia tốc và nảy nhẹ. Các chuyển động này tắt khi máy bật giảm chuyển động.
+- Nền là bản đồ kênh rạch có lục bình; con số và hình khối vẽ lại trên cùng khay gỗ.
+
+### Bỏ
+- Hai chủ đề biểu tượng cảm xúc "Động vật" và "Trái cây". Máy đang chọn hai chủ đề này tự chuyển sang "Chợ nổi miền Tây".
+
 ## [1.1.2] - 01/01/2027
 
 ### Đổi
