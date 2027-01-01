@@ -4,6 +4,10 @@
 
 ## [Chưa phát hành]
 
+
+### Đổi
+- Mục Quyền riêng tư viết lại theo đúng cách ứng dụng đang hoạt động: dữ liệu lưu ở đâu, kết nối mạng để làm gì.
+
 ## [1.2.0] - 02/01/2027
 
 ### Thêm
