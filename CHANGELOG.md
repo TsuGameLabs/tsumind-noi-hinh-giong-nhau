@@ -9,6 +9,7 @@
 ### Sửa
 
 - Hình không còn khựng mỗi khi phát tiếng.
+- Chạm mượt hơn: mỗi lượt chỉ vẽ lại chỗ thay đổi.
 
 ## [1.2.0] - 02/01/2027
 
