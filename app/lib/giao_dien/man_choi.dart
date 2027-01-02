@@ -75,7 +75,18 @@ class _ManChoiState extends State<ManChoi> {
     }
   }
 
+  /// Ô dựng gần nhất: (khoá, widget). Khoá không đổi thì trả lại đúng widget cũ để Flutter bỏ qua, mỗi lượt chạm chỉ dựng lại chỗ thay đổi.
+  final _daDung = <int, (Object, Widget)>{};
+
+  Widget _nho(int id, Object khoa, Widget Function() tao) {
+    if (_daDung[id] case (final k, final w) when k == khoa) return w;
+    final w = tao();
+    _daDung[id] = (khoa, w);
+    return w;
+  }
+
   void _batDau() {
+    _daDung.clear();
     final tc = TuyChon.cua(DichVuGame.cua(context).noi);
     tc.capCuoi = _cap;
     _chuDe = chuDeTheoId(tc.chuDe == TuyChon.theoCap ? _c.chuDe : tc.chuDe);
@@ -388,6 +399,24 @@ class _ManChoiState extends State<ManChoi> {
         ),
       );
 
+  Widget _veO(int id, Diem d, {required bool goiY}) {
+    final loai = _van.ban.loai(d) - 1, dangChon = _van.dangChon == d, sai = _vuaSai == d, thoiLuong = _tl(160);
+    return _nho(
+      id,
+      (d, _chuDe, loai, dangChon, goiY, sai, thoiLuong),
+      () => _O(
+        key: ValueKey('o-${d.h}-${d.c}'),
+        chuDe: _chuDe,
+        loai: loai,
+        dangChon: dangChon,
+        goiY: goiY,
+        sai: sai,
+        khiCham: () => _cham(d),
+        thoiLuong: thoiLuong,
+      ),
+    );
+  }
+
   /// Bàn: ô rộng nhất có thể, cao hơn rộng tối đa 1,2 lần để lấp chỗ trống. Mép chừa 0,2 ô cho tuyến đi vòng ngoài.
   Widget _veBan(Size vung) {
     const le = 0.2;
@@ -418,16 +447,7 @@ class _ManChoiState extends State<ManChoi> {
                 top: tam(d).dy - c / 2,
                 width: r,
                 height: c,
-                child: _O(
-                  key: ValueKey('o-${d.h}-${d.c}'),
-                  chuDe: _chuDe,
-                  loai: _van.ban.loai(d) - 1,
-                  dangChon: _van.dangChon == d,
-                  goiY: g != null && (g.$1 == d || g.$2 == d),
-                  sai: _vuaSai == d,
-                  khiCham: () => _cham(d),
-                  thoiLuong: _tl(160),
-                ),
+                child: _veO(id, d, goiY: g != null && (g.$1 == d || g.$2 == d)),
               ),
             if (_duong case final dg?)
               for (final d in [dg.first, dg.last])
