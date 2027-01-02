@@ -32,7 +32,7 @@ class ManChoi extends StatefulWidget {
 }
 
 class _ManChoiState extends State<ManChoi> {
-  static const _nhip = Duration(milliseconds: 100);
+  static const _nhipTic = Duration(milliseconds: 100);
 
   /// Ghe chạy hết tuyến rồi tuyến tan (không chặn lượt chạm kế tiếp).
   static const _msNoi = 640;
@@ -85,8 +85,21 @@ class _ManChoiState extends State<ManChoi> {
     return w;
   }
 
+  /// Báo riêng cho bảng số và bàn; đồng hồ chỉ báo bảng số. Khung màn (thanh tiêu đề, nền, hàng nút) không dựng lại theo lượt chạm.
+  final _nhip = ValueNotifier(0), _nhipGio = ValueNotifier(0);
+
+  /// Đổi trạng thái trong ván: chỉ dựng lại khung màn khi ván vừa bắt đầu, vừa xong hoặc số lượt trên nút đổi.
+  void _doi(VoidCallback f) {
+    (bool, bool, int, int) khung() => (_van.daBatDau, _van.xong, _van.goiYCon, _van.tronCon);
+    final truoc = khung();
+    f();
+    _nhip.value++;
+    if (truoc != khung()) setState(() {});
+  }
+
   void _batDau() {
     _daDung.clear();
+    _nhip.value++;
     final tc = TuyChon.cua(DichVuGame.cua(context).noi);
     tc.capCuoi = _cap;
     _chuDe = chuDeTheoId(tc.chuDe == TuyChon.theoCap ? _c.chuDe : tc.chuDe);
@@ -100,7 +113,7 @@ class _ManChoiState extends State<ManChoi> {
     _noiNoi = null;
     _danhSoLai();
     _dongHo?.cancel();
-    _dongHo = Timer.periodic(_nhip, (_) => _tic());
+    _dongHo = Timer.periodic(_nhipTic, (_) => _tic());
   }
 
   void _danhSoLai() {
@@ -112,19 +125,21 @@ class _ManChoiState extends State<ManChoi> {
   void _tic() {
     if (!mounted || _tamDung || _dangMoHop || !_van.daBatDau || _van.xong) return;
     final giayTruoc = _van.msDaChoi ~/ 1000;
-    final sk = _van.troiThoiGian(_nhip.inMilliseconds);
+    final sk = _van.troiThoiGian(_nhipTic.inMilliseconds);
     if (sk.loai == LoaiSuKien.thua) {
       DichVuGame.cua(context).phanHoi.sai();
       setState(() {});
       unawaited(_ketThuc());
     } else if (_van.msDaChoi ~/ 1000 != giayTruoc) {
-      setState(() {});
+      _nhipGio.value++;
     }
   }
 
   @override
   void dispose() {
     _dongHo?.cancel();
+    _nhip.dispose();
+    _nhipGio.dispose();
     super.dispose();
   }
 
@@ -135,45 +150,23 @@ class _ManChoiState extends State<ManChoi> {
     if (_tamDung || _dangMoHop) return;
     final dv = DichVuGame.cua(context);
     final loai = _van.ban.loai(d) - 1;
-    final sk = _van.cham(d);
+    late final SuKien sk;
+    _doi(() => _doiTheo(sk = _van.cham(d), d, loai));
     switch (sk.loai) {
       case LoaiSuKien.boQua:
-        return;
+      case LoaiSuKien.thua:
+        break;
       case LoaiSuKien.chon:
       case LoaiSuKien.boChon:
       case LoaiSuKien.doiChon:
         dv.phanHoi.cham();
-        setState(() => _vuaSai = null);
       case LoaiSuKien.khongNoiDuoc:
         dv.phanHoi.sai();
-        setState(() => _vuaSai = d);
       case LoaiSuKien.noi:
       case LoaiSuKien.thang:
-        final a = sk.duong!.first, b = sk.duong!.last;
-        _id
-          ..remove(a)
-          ..remove(b);
-        if (sk.tuTron) {
-          _danhSoLai();
-        } else {
-          final moi = <Diem, int>{};
-          for (final MapEntry(key: cu, value: id) in _id.entries) {
-            moi[sk.don[cu] ?? cu] = id;
-          }
-          _id
-            ..clear()
-            ..addAll(moi);
-        }
-        final ma = ++_maDuong;
-        setState(() {
-          _duong = sk.duong;
-          _loaiVuaNoi = loai;
-          _vuaSai = null;
-          if (_goiY != null && !_conGoiY) _goiY = null;
-          _noiNoi = (diem: sk.diemCong, chuoi: _van.chuoi, ma: ma);
-        });
+        final ma = _maDuong;
         Timer(_tl(_msNoi), () {
-          if (mounted && _maDuong == ma) setState(() => _duong = null);
+          if (mounted && _maDuong == ma) _doi(() => _duong = null);
         });
         if (sk.loai == LoaiSuKien.thang) {
           dv.phanHoi.thang();
@@ -182,8 +175,40 @@ class _ManChoiState extends State<ManChoi> {
           dv.phanHoi.dung(_van.chuoi);
           if (sk.tuTron) _bao('Hết nước đi - đã tự xáo lại bàn');
         }
+    }
+  }
+
+  /// Cập nhật phần hình theo kết quả của lượt chạm ô [d]; [loai] là hình của ô đó trước lượt chạm.
+  void _doiTheo(SuKien sk, Diem d, int loai) {
+    switch (sk.loai) {
+      case LoaiSuKien.boQua:
       case LoaiSuKien.thua:
         break;
+      case LoaiSuKien.chon:
+      case LoaiSuKien.boChon:
+      case LoaiSuKien.doiChon:
+        _vuaSai = null;
+      case LoaiSuKien.khongNoiDuoc:
+        _vuaSai = d;
+      case LoaiSuKien.noi:
+      case LoaiSuKien.thang:
+        _id
+          ..remove(sk.duong!.first)
+          ..remove(sk.duong!.last);
+        if (sk.tuTron) {
+          _danhSoLai();
+        } else {
+          final moi = {for (final MapEntry(key: cu, value: id) in _id.entries) sk.don[cu] ?? cu: id};
+          _id
+            ..clear()
+            ..addAll(moi);
+        }
+        _maDuong++;
+        _duong = sk.duong;
+        _loaiVuaNoi = loai;
+        _vuaSai = null;
+        if (_goiY != null && !_conGoiY) _goiY = null;
+        _noiNoi = (diem: sk.diemCong, chuoi: _van.chuoi, ma: _maDuong);
     }
   }
 
@@ -197,10 +222,12 @@ class _ManChoiState extends State<ManChoi> {
     ..showSnackBar(SnackBar(content: Text(s), duration: const Duration(seconds: 2)));
 
   void _xinGoiY() {
-    final g = _van.goiY();
-    if (g == null) return;
-    DichVuGame.cua(context).phanHoi.cham();
-    setState(() => _goiY = g);
+    (Diem, Diem)? g;
+    _doi(() {
+      g = _van.goiY();
+      if (g != null) _goiY = g;
+    });
+    if (g != null) DichVuGame.cua(context).phanHoi.cham();
   }
 
   void _tron() {
@@ -327,24 +354,13 @@ class _ManChoiState extends State<ManChoi> {
                 child: Column(
                   children: [
                     // Chữ quá lớn ở đây làm ô trên bàn nhỏ dưới 48 dp.
-                    MediaQuery.withClampedTextScaling(
-                      maxScaleFactor: 1.3,
-                      child: Container(
-                        constraints: const BoxConstraints(maxWidth: 640),
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        child: Row(children: [
-                          _so('Điểm', '${_van.diem}', mau),
-                          _so('Chuỗi', _van.chuoi > 1 ? 'x${_van.chuoi}' : '-', mau),
-                          _so('Cặp', '${_van.soCapDaNoi}/${_c.soCap}', mau),
-                          _van.thuGian ? _so('Thư giãn', dinhDangGiay(_van.msDaChoi ~/ 1000), mau) : _so('Còn', dinhDangGiay(_van.giayConLai), mau),
-                        ]),
-                      ),
+                    RepaintBoundary(
+                      child: ListenableBuilder(listenable: Listenable.merge([_nhip, _nhipGio]), builder: (_, _) => _bangSo(mau)),
                     ),
-                    if (!_van.thuGian) Container(constraints: const BoxConstraints(maxWidth: 640), padding: const EdgeInsets.fromLTRB(16, 2, 16, 0), child: ThanhGio(con: _van.msConLai / (_c.giay * 1000), giay: _van.giayConLai)),
                     Expanded(
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                        child: LayoutBuilder(builder: (context, k) => _veBan(k.biggest)),
+                        child: LayoutBuilder(builder: (context, k) => ListenableBuilder(listenable: _nhip, builder: (_, _) => _veBan(k.biggest))),
                       ),
                     ),
                     MediaQuery.withClampedTextScaling(
@@ -385,6 +401,28 @@ class _ManChoiState extends State<ManChoi> {
     );
   }
 
+  Widget _bangSo(MauTau mau) => Column(mainAxisSize: MainAxisSize.min, children: [
+        MediaQuery.withClampedTextScaling(
+          maxScaleFactor: 1.3,
+          child: Container(
+            constraints: const BoxConstraints(maxWidth: 640),
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Row(children: [
+              _so('Điểm', '${_van.diem}', mau),
+              _so('Chuỗi', _van.chuoi > 1 ? 'x${_van.chuoi}' : '-', mau),
+              _so('Cặp', '${_van.soCapDaNoi}/${_c.soCap}', mau),
+              _van.thuGian ? _so('Thư giãn', dinhDangGiay(_van.msDaChoi ~/ 1000), mau) : _so('Còn', dinhDangGiay(_van.giayConLai), mau),
+            ]),
+          ),
+        ),
+        if (!_van.thuGian)
+          Container(
+            constraints: const BoxConstraints(maxWidth: 640),
+            padding: const EdgeInsets.fromLTRB(16, 2, 16, 0),
+            child: ThanhGio(con: _van.msConLai / (_c.giay * 1000), giay: _van.giayConLai),
+          ),
+      ]);
+
   Widget _so(String nhan, String so, MauTau mau) => Expanded(
         child: Semantics(
           label: '$nhan $so',
@@ -399,20 +437,32 @@ class _ManChoiState extends State<ManChoi> {
         ),
       );
 
-  Widget _veO(int id, Diem d, {required bool goiY}) {
+  /// Ô [d] kèm vị trí trên bàn. Mỗi ô một lớp vẽ riêng: ô nhấc lên, rơi xuống hay tuyến chạy qua không bắt cả bàn vẽ lại.
+  Widget _veO(int id, Diem d, Rect khung, Duration truot, {required bool goiY}) {
     final loai = _van.ban.loai(d) - 1, dangChon = _van.dangChon == d, sai = _vuaSai == d, thoiLuong = _tl(160);
     return _nho(
       id,
-      (d, _chuDe, loai, dangChon, goiY, sai, thoiLuong),
-      () => _O(
-        key: ValueKey('o-${d.h}-${d.c}'),
-        chuDe: _chuDe,
-        loai: loai,
-        dangChon: dangChon,
-        goiY: goiY,
-        sai: sai,
-        khiCham: () => _cham(d),
-        thoiLuong: thoiLuong,
+      (d, _chuDe, loai, dangChon, goiY, sai, thoiLuong, khung, truot),
+      () => AnimatedPositioned(
+        key: ValueKey('o-$id'),
+        duration: truot,
+        curve: const _RoiNay(),
+        left: khung.left,
+        top: khung.top,
+        width: khung.width,
+        height: khung.height,
+        child: RepaintBoundary(
+          child: _O(
+            key: ValueKey('o-${d.h}-${d.c}'),
+            chuDe: _chuDe,
+            loai: loai,
+            dangChon: dangChon,
+            goiY: goiY,
+            sai: sai,
+            khiCham: () => _cham(d),
+            thoiLuong: thoiLuong,
+          ),
+        ),
       ),
     );
   }
@@ -431,6 +481,7 @@ class _ManChoiState extends State<ManChoi> {
     final mauTuyen = MauTau.tuyen[_maDuong % MauTau.tuyen.length];
     final truot = _tl(360);
     final g = _conGoiY ? _goiY : null;
+    final diemTuyen = [for (final d in _duong ?? const <Diem>[]) tam(d)];
     return Center(
       child: SizedBox(
         width: r * (cot + 2 * le),
@@ -439,16 +490,7 @@ class _ManChoiState extends State<ManChoi> {
           clipBehavior: Clip.none,
           children: [
             for (final MapEntry(key: d, value: id) in _id.entries)
-              AnimatedPositioned(
-                key: ValueKey('o-$id'),
-                duration: truot,
-                curve: const _RoiNay(),
-                left: tam(d).dx - r / 2,
-                top: tam(d).dy - c / 2,
-                width: r,
-                height: c,
-                child: _veO(id, d, goiY: g != null && (g.$1 == d || g.$2 == d)),
-              ),
+              _veO(id, d, Rect.fromCenter(center: tam(d), width: r, height: c), truot, goiY: g != null && (g.$1 == d || g.$2 == d)),
             if (_duong case final dg?)
               for (final d in [dg.first, dg.last])
                 Positioned(
@@ -458,25 +500,27 @@ class _ManChoiState extends State<ManChoi> {
                   height: c,
                   child: IgnorePointer(
                     child: ExcludeSemantics(
-                      child: TweenAnimationBuilder<double>(
+                      child: RepaintBoundary(child: TweenAnimationBuilder<double>(
                         key: ValueKey('tan-$_maDuong-${d.h}-${d.c}'),
                         tween: Tween(begin: 1, end: 0),
                         duration: _tl(_msNoi),
                         curve: const Interval(0.45, 1),
                         builder: (context, t, con) => Opacity(opacity: t, child: Transform.scale(scale: 0.3 + 0.7 * t + 0.35 * sin(t * pi), child: con)),
-                        child: OGo(chuDe: _chuDe, loai: _loaiVuaNoi, vien: mauTuyen),
-                      ),
+                        child: RepaintBoundary(child: OGo(chuDe: _chuDe, loai: _loaiVuaNoi, vien: mauTuyen)),
+                      )),
                     ),
                   ),
                 ),
             if (_duong != null)
               Positioned.fill(
                 child: IgnorePointer(
-                  child: TweenAnimationBuilder<double>(
-                    key: ValueKey(_maDuong),
-                    tween: Tween(begin: 0, end: 1),
-                    duration: _tl(_msNoi),
-                    builder: (context, t, _) => CustomPaint(painter: _VeDuong([for (final d in _duong!) tam(d)], s, mauTuyen, t)),
+                  child: RepaintBoundary(
+                    child: TweenAnimationBuilder<double>(
+                      key: ValueKey(_maDuong),
+                      tween: Tween(begin: 0, end: 1),
+                      duration: _tl(_msNoi),
+                      builder: (context, t, _) => CustomPaint(size: Size.infinite, painter: _VeDuong(diemTuyen, s, mauTuyen, t)),
+                    ),
                   ),
                 ),
               ),
@@ -486,7 +530,7 @@ class _ManChoiState extends State<ManChoi> {
                 right: 0,
                 top: -4,
                 child: IgnorePointer(
-                  child: TweenAnimationBuilder<double>(
+                  child: RepaintBoundary(child: TweenAnimationBuilder<double>(
                     key: ValueKey('noi-${n.ma}'),
                     tween: Tween(begin: 0, end: 1),
                     duration: _tl(900),
@@ -508,7 +552,7 @@ class _ManChoiState extends State<ManChoi> {
                         ),
                       ),
                     ),
-                  ),
+                  )),
                 ),
               ),
           ],
