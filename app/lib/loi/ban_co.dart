@@ -139,6 +139,40 @@ class BanCo {
     return g..add(o.last);
   }
 
+  /// Nối được hay không, không dựng đường: cùng kết quả với `timDuong(a, b) != null` nhưng nhanh hơn nhiều, để dò cả bàn sau mỗi lần nối.
+  /// Tối đa hai lần rẽ nghĩa là có một đoạn thẳng đứng (hoặc ngang) trống nối vùng đi ngang (hoặc dọc) của hai ô.
+  bool noiDuoc(Diem a, Diem b) {
+    if (a == b || trong(a) || loai(a) != loai(b)) return false;
+    if ((a.h - b.h).abs() + (a.c - b.c).abs() == 1) return true;
+    return _noiQua(a.h, a.c, b.h, b.c, cot + 2, (h, c) => _o[h][c]) || _noiQua(a.c, a.h, b.c, b.h, hang + 2, (c, h) => _o[h][c]);
+  }
+
+  /// Ô (h1, c1) và (h2, c2): đi ngang, rồi dọc theo một cột, rồi đi ngang. [n] là số cột.
+  static bool _noiQua(int h1, int c1, int h2, int c2, int n, int Function(int, int) o) {
+    (int, int) vung(int h, int c) {
+      var t = c, p = c;
+      while (t > 0 && o(h, t - 1) == 0) {
+        t--;
+      }
+      while (p < n - 1 && o(h, p + 1) == 0) {
+        p++;
+      }
+      return (t, p);
+    }
+
+    final (t1, p1) = vung(h1, c1);
+    final (t2, p2) = vung(h2, c2);
+    final tren = min(h1, h2), duoi = max(h1, h2);
+    for (var c = max(t1, t2); c <= min(p1, p2); c++) {
+      var h = tren + 1;
+      while (h < duoi && o(h, c) == 0) {
+        h++;
+      }
+      if (h >= duoi) return true;
+    }
+    return false;
+  }
+
   /// Một cặp nối được bất kỳ (dùng cho gợi ý và phát hiện bế tắc), hoặc null.
   (Diem, Diem)? timCapBatKy() {
     final theoLoai = <int, List<Diem>>{};
@@ -148,7 +182,7 @@ class BanCo {
     for (final ds in theoLoai.values) {
       for (var i = 0; i < ds.length; i++) {
         for (var j = i + 1; j < ds.length; j++) {
-          if (timDuong(ds[i], ds[j]) != null) return (ds[i], ds[j]);
+          if (noiDuoc(ds[i], ds[j])) return (ds[i], ds[j]);
         }
       }
     }

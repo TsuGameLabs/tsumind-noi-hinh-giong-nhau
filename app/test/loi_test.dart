@@ -243,6 +243,22 @@ void main() {
     });
   });
 
+  test('dò nhanh noiDuoc cho cùng kết quả với tìm đường', () {
+    final nn = Random(7);
+    for (var v = 0; v < 300; v++) {
+      final h = 2 + nn.nextInt(5), c = 2 + nn.nextInt(5), day = 0.2 + 0.7 * nn.nextDouble();
+      final b = BanCo.tuMaTran([
+        for (var i = 0; i < h; i++) [for (var j = 0; j < c; j++) nn.nextDouble() < day ? 1 + nn.nextInt(2) : 0],
+      ]);
+      final o = [for (var i = 1; i <= h; i++) for (var j = 1; j <= c; j++) (h: i, c: j)];
+      for (final x in o) {
+        for (final y in o) {
+          expect(b.noiDuoc(x, y), b.timDuong(x, y) != null, reason: 'ván $v: $x - $y');
+        }
+      }
+    }
+  });
+
   test('chủ đề đã lưu ở bản cũ mà nay bỏ thì về chủ đề đầu', () {
     for (final cu in ['dong-vat', 'trai-cay']) {
       expect(chuDeTheoId(cu).id, 'cho-noi');
